@@ -1,0 +1,33 @@
+{
+  "name": "Saanjh Residences",
+  "loc": "Seafront, Mumbai",
+  "brand": "Your Brand",
+  "base": 8.9,
+  "ph": 38,
+  "wa": "",
+  "status": {
+    "6": "avail",
+    "7": "sold",
+    "8": "avail",
+    "9": "sold",
+    "10": "sold",
+    "11": "avail",
+    "12": "hold",
+    "13": "sold",
+    "14": "avail",
+    "15": "avail",
+    "16": "sold",
+    "17": "sold",
+    "18": "avail",
+    "19": "avail",
+    "20": "hold",
+    "21": "sold",
+    "22": "avail",
+    "23": "avail",
+    "24": "sold",
+    "25": "avail",
+    "26": "avail",
+    "27": "avail",
+    "29": "avail"
+  }
+}

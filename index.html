@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saanjh Residences explorer</title>
+<meta name="description" content="Explore the tower floor by floor, step into each residence, open 360° room views and book a viewing.">
+<meta property="og:title" content="Saanjh Residences · interactive explorer">
+<meta property="og:description" content="Explore the tower floor by floor, step into each residence, open 360° room views and book a viewing.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://rohankudiya.github.io/floorplan/thumb.jpg">
+<meta property="og:url" content="https://rohankudiya.github.io/floorplan/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23e9c79a'/%3E%3Crect x='12' y='6' width='8' height='20' fill='%23111'/%3E%3C/svg%3E">
+<meta name="claude:search" content="An interactive luxury apartment explorer for a seafront residential tower. Visitors hover floors on a photoreal tower to see availability, step into a dollhouse cutaway of the apartment, slide the time of day from afternoon to night, open wide views of each room, browse the penthouse and arrival court, and book a viewing. Works as a sales demo for real estate developers and brokers, in the style of an interactive floor plan or virtual property tour.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0d0e;--ink:#f3efe7;--mut:rgba(243,239,231,.7);--panel:rgba(14,16,17,.86);--line:rgba(243,239,231,.16);--acc:#e9c79a;--ok:#7fd6a4;--warn:#f2b866;--no:#f08a7a;--serif:"Instrument Serif",Georgia,serif}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Inter Tight",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.05;margin:0}
+p{margin:0}
+
+#app{position:relative;height:100%;overflow:hidden}
+.top{position:absolute;z-index:10;inset:0 0 auto 0;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px 16px;padding:18px max(3vw,16px) 28px;background:linear-gradient(rgba(6,7,8,.75),rgba(6,7,8,0));pointer-events:none}
+.top>*{pointer-events:auto}
+.id{display:grid;line-height:1.25;justify-self:start;background:none;border:0;padding:0;text-align:left;min-height:44px}
+.id b{font:400 24px var(--serif)}
+.id span{font-size:14px;color:var(--mut)}
+.tabs{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--panel);border:1px solid var(--line)}
+.tabs button{min-height:40px;padding:0 18px;border-radius:999px;border:0;background:none;font-size:15px;color:var(--mut)}
+.tabs button[aria-selected=true]{background:var(--ink);color:#111}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;border:0;background:var(--ink);color:#111;font-weight:600;font-size:15px;text-decoration:none}
+.btn.ghost{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.btn.acc{background:var(--acc);color:#1d1408}
+#bookBtn{justify-self:end}
+@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr) auto;padding:12px 14px 24px}.tabs{grid-column:1/-1;grid-row:2;justify-self:center}.tabs button{padding:0 14px}.id b{font-size:21px}#bookBtn{min-height:40px;padding:0 14px;font-size:14px}}
+
+.view{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s}
+.view.on{opacity:1;visibility:visible;transition:opacity .5s}
+.scroller{position:absolute;inset:0;overflow:hidden;scrollbar-width:none}
+.scroller::-webkit-scrollbar{display:none}
+.scroller.pan{overflow-x:auto;overflow-y:hidden}
+.stage{position:absolute;transform-origin:50% 50%}
+.stage img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
+.night{opacity:0}
+
+/* floors */
+.fl{position:absolute;border:0;padding:0;background:transparent;border-radius:3px}
+.fl:hover,.fl.sel{background:rgba(255,226,180,.3);box-shadow:0 0 0 1px rgba(255,236,206,.85) inset,0 0 24px rgba(255,210,150,.45)}
+.fl.amen{cursor:default}
+.fcard{position:absolute;z-index:11;width:300px;padding:18px 20px;border-radius:16px;background:var(--panel);border:1px solid var(--line);pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s}
+.fcard.on{opacity:1;transform:none;pointer-events:auto}
+.fcard small{font-size:13px;color:var(--mut)}
+.fcard .big{display:flex;align-items:baseline;gap:10px;margin:6px 0 10px}
+.fcard .big b{font:400 46px/1 var(--serif)}
+.fcard .big span{font-size:17px}
+.fcard p{font-size:15px;color:var(--mut)}
+.fcard .st{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;font-weight:500;color:var(--ink)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none;display:inline-block}
+.dot.hold{background:var(--warn)}.dot.sold{background:var(--no)}
+.fcard .btn{margin-top:14px;width:100%}
+@media(hover:hover) and (pointer:fine){.fcard .enter{display:none}}
+
+/* hotspots */
+.spot{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:1px solid rgba(255,255,255,.75);background:rgba(12,14,15,.74);font:500 13px "Inter Tight",sans-serif;display:grid;place-items:center;padding:0;transition:transform .2s,background .2s,color .2s}
+.spot:hover,.spot.sel{transform:scale(1.15);background:var(--ink);color:#111}
+.spot.has::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:1px solid rgba(255,255,255,.4);animation:ring 2.4s ease-out infinite;pointer-events:none}
+@keyframes ring{from{transform:scale(.85);opacity:1}to{transform:scale(1.5);opacity:0}}
+.rcard{position:absolute;z-index:7;width:290px;border-radius:16px;overflow:hidden;background:var(--panel);border:1px solid var(--line);opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s;pointer-events:none}
+.rcard.on{opacity:1;transform:none;pointer-events:auto}
+.rcard img{display:block;width:100%;aspect-ratio:2.33;object-fit:cover}
+.rcard div{padding:14px 16px 16px}
+.rcard b{font-weight:600}
+.rcard p{font-size:14px;color:var(--mut);margin-top:2px}
+.rcard .go{margin-top:12px;width:100%;min-height:42px}
+
+/* panels inside views */
+.unit{position:absolute;z-index:5;left:max(3vw,16px);bottom:24px;width:min(340px,calc(100% - 32px));padding:18px 20px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
+.unit h2{font-size:32px}
+.unit p{font-size:15px;color:var(--mut);margin-top:4px}
+.unit .row{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:15px;align-items:center}
+.unit .row b{font-weight:600}
+.unit .row .dot{margin-right:6px}
+.unit .acts{display:flex;gap:8px;margin-top:14px}
+.unit .acts .btn{flex:1;min-height:42px;padding:0 12px}
+.floorsel{position:absolute;z-index:5;right:max(3vw,16px);top:88px;display:flex;align-items:center;gap:10px;padding:6px 6px 6px 16px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-size:15px}
+.floorsel select{min-height:36px;border-radius:999px;border:0;background:var(--ink);color:#111;padding:0 12px;font:600 15px "Inter Tight",sans-serif}
+.back{position:absolute;z-index:5;left:max(3vw,16px);top:88px;min-height:42px;padding:0 16px;font-size:14px}
+.tod{position:absolute;z-index:5;left:50%;bottom:24px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:8px 18px;border-radius:999px;background:var(--panel);border:1px solid var(--line);width:min(380px,calc(100% - 32px))}
+.tod svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round}
+.tod input{flex:1;accent-color:var(--acc);min-height:32px}
+.tod output{font-variant-numeric:tabular-nums;font-size:14px;width:68px;text-align:right}
+.hint{position:absolute;z-index:4;right:max(3vw,16px);bottom:24px;font-size:14px;color:var(--mut);background:var(--panel);padding:8px 14px;border-radius:999px;border:1px solid var(--line)}
+@media(max-width:1100px){#v-res .hint{display:none}}
+@media(max-width:820px){.floorsel,.back{top:120px}.floorsel{padding-left:12px;font-size:14px}.unit{bottom:76px;padding:14px 16px}.unit h2{font-size:26px}.tod{bottom:16px}.hint{left:16px;right:auto;bottom:16px}#v-ph .hint{display:none}#v-ph .unit{bottom:16px}}
+@media(max-width:820px){.unit p,.unit .row:first-of-type{display:none}}
+
+/* arrival */
+.thumbs{position:absolute;z-index:5;left:max(3vw,16px);right:max(3vw,16px);bottom:24px;display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.thumbs h2{font-size:clamp(32px,4vw,48px);width:100%;text-shadow:0 2px 18px rgba(0,0,0,.6)}
+.th{display:flex;align-items:center;gap:12px;padding:6px 14px 6px 6px;border-radius:14px;background:var(--panel);border:1px solid var(--line);text-align:left;min-height:56px}
+.th img{width:64px;height:42px;object-fit:cover;border-radius:9px;display:block}
+.th b{display:block;font-weight:600;font-size:15px}
+.th span span{font-size:13px;color:var(--mut)}
+.th[aria-pressed=true]{border-color:var(--ink);background:rgba(40,42,42,.9)}
+#v-arr::after{content:"";position:absolute;inset:auto 0 0 0;height:45%;background:linear-gradient(rgba(6,7,8,0),rgba(6,7,8,.7));pointer-events:none}
+
+/* viewer */
+dialog{border:0;padding:0;background:transparent;color:var(--ink);max-width:none;max-height:none}
+dialog::backdrop{background:rgba(4,5,6,.8)}
+#viewer{width:min(1100px,calc(100% - 24px))}
+.vw{border-radius:20px;overflow:hidden;background:#000;border:1px solid var(--line)}
+.pano{position:relative;height:min(64vh,620px);overflow:hidden;cursor:grab;touch-action:none;background:#000}
+.pano:active{cursor:grabbing}
+.pano canvas,.pano img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
+.pload{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--panel);padding:10px 16px;border-radius:999px;font-size:14px;font-variant-numeric:tabular-nums}
+@media(max-width:640px){#viewer{width:100%;height:100%}.vw{height:100%;border-radius:0;display:flex;flex-direction:column}.pano{flex:1;height:auto}}
+.compass{position:absolute;left:16px;top:16px;display:flex;align-items:center;gap:10px;padding:6px 14px 6px 6px;border-radius:999px;background:var(--panel);font-size:14px}
+.compass i{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);position:relative;display:block}
+.compass i::before{content:"";position:absolute;left:50%;top:4px;width:2px;height:12px;margin-left:-1px;background:var(--acc);border-radius:2px}
+.compass small{display:block;color:var(--mut);font-size:13px;line-height:1.1}
+.compass b{font-weight:600;font-variant-numeric:tabular-nums}
+.vclose{position:absolute;right:14px;top:14px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--panel);font-size:22px;line-height:1}
+.vnav{position:absolute;top:50%;width:44px;height:44px;margin-top:-22px;border-radius:50%;border:1px solid var(--line);background:var(--panel);font-size:22px;line-height:1}
+.vnav.p{left:14px}.vnav.n{right:14px}
+.drag{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);font-size:13px;color:var(--ink);background:var(--panel);padding:6px 12px;border-radius:999px;pointer-events:none;white-space:nowrap}
+.vfoot{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding:16px 20px;background:#0f1112}
+.vfoot h3{font-size:28px}
+.vfoot p{font-size:14px;color:var(--mut)}
+
+/* forms */
+.sheet{width:min(520px,calc(100vw - 24px));background:#121415;border:1px solid var(--line);border-radius:20px;padding:24px;color:var(--ink)}
+.sheet h3{font-size:30px;margin-bottom:4px}
+.sheet .lead{font-size:15px;color:var(--mut);margin-bottom:18px}
+.fld{display:grid;gap:6px;margin-bottom:14px}
+.fld label{font-size:14px;font-weight:500}
+.fld input,.fld select{font:16px "Inter Tight",sans-serif;color:var(--ink);background:#1b1e1f;border:1px solid var(--line);border-radius:10px;min-height:46px;padding:10px 12px;width:100%}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+@media(max-width:460px){.two{grid-template-columns:minmax(0,1fr)}}
+.sact{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:6px}
+.err{color:var(--no);font-size:14px;min-height:20px}
+.done{display:none}.done.on{display:block}
+.done b{font:400 30px var(--serif);display:block;margin-bottom:6px}
+.invh{font:600 15px "Inter Tight",sans-serif;margin:6px 0 8px}
+.inv{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px;margin-bottom:16px;max-height:220px;overflow:auto;padding-right:4px}
+.inv label{display:grid;gap:2px;font-size:13px;color:var(--mut)}
+.inv select{font:14px "Inter Tight",sans-serif;color:var(--ink);background:#1b1e1f;border:1px solid var(--line);border-radius:8px;min-height:40px;padding:0 8px}
+#cust .sheet{max-height:calc(100vh - 24px);overflow:auto}
+.arr360{margin-left:auto}
+@media(max-width:640px){.arr360{margin-left:0;width:100%}}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:15px;margin:2px 0 16px}
+.chk input{width:20px;height:20px;margin-top:2px;accent-color:var(--acc);flex:none}
+#edit{position:absolute;z-index:9;left:max(3vw,16px);bottom:24px;display:none}
+.credit{position:absolute;z-index:3;right:max(3vw,16px);top:80px;font-size:13px;color:var(--mut);text-shadow:0 1px 8px rgba(0,0,0,.7)}
+#v-res.on~.credit,#v-ph.on~.credit{display:none}
+@media(max-width:820px){.credit{display:none}}
+@media(max-width:820px){#edit{left:auto;right:16px;bottom:64px;min-height:40px;padding:0 14px;font-size:14px}}
+@media(prefers-reduced-motion:reduce){.view,.fcard,.rcard,.spot{transition:none}.spot.has::after{animation:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <button class="id" id="idBtn" type="button" aria-label="Back to the tower"><b id="pName">Saanjh Residences</b><span id="pSub">Seafront, Mumbai</span></button>
+    <div class="tabs" role="tablist" aria-label="Views">
+      <button role="tab" type="button" data-tab="res" aria-selected="true">Residences</button>
+      <button role="tab" type="button" data-tab="ph" aria-selected="false">Penthouse</button>
+      <button role="tab" type="button" data-tab="arr" aria-selected="false">Arrival</button>
+    </div>
+    <button class="btn" id="bookBtn" type="button">Book a viewing</button>
+  </header>
+
+  <section class="view on" id="v-tower" aria-label="Tower">
+    <div class="scroller"><div class="stage" data-ar="1.7778" data-cx=".52"><img src="img/ext.webp" alt="The tower at dusk on the seafront" fetchpriority="high"><div id="floors"></div></div></div>
+    <div class="fcard" id="fcard" role="status"></div>
+    <p class="hint" id="tHint" data-touch="Tap a floor to see what is available">Point at a floor to see what is available</p>
+  </section>
+
+  <section class="view" id="v-res" aria-label="Residence floor">
+    <div class="scroller"><div class="stage" data-ar="1.7778" data-cx=".55"><img src="img/cut.webp" alt="Cutaway of a sea residence, seen from above"><img class="night" id="nightImg" src="img/night.webp" alt=""><div class="spots" id="spRes"></div></div></div>
+    <button class="btn ghost back" type="button" data-go="tower">← Tower</button>
+    <label class="floorsel">Floor <select id="floorSel"></select></label>
+    <div class="unit" id="unitRes"></div>
+    <div class="tod"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/></svg><input type="range" id="tod" min="0" max="100" value="15" aria-label="Time of day"><output id="todOut" for="tod">4:54 PM</output><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></div>
+    <p class="hint" data-touch="Tap a number to see the room">Point at a number to see the room</p>
+  </section>
+
+  <section class="view" id="v-ph" aria-label="Penthouse">
+    <div class="scroller"><div class="stage" data-ar="1.7778" data-cx=".55"><img src="img/ph.webp" alt="Cutaway of the penthouse with its pool terrace"><div class="spots" id="spPh"></div></div></div>
+    <div class="unit" id="unitPh"></div>
+    <p class="hint">Point at a number to see the room</p>
+  </section>
+
+  <section class="view" id="v-arr" aria-label="Arrival">
+    <div class="scroller"><div class="stage" id="arrStage" data-ar="1.7778"><img id="arrImg" src="img/arrival.webp" alt="Arrival court"></div></div>
+    <div class="thumbs" id="thumbs"><h2 id="arrTitle">Arrival court</h2></div>
+  </section>
+
+  <div class="rcard" id="rcard"></div>
+  <p class="credit"><span id="brand">Your Brand</span> · sample project, AI-made visuals</p>
+  <button class="btn ghost" id="edit" type="button">Edit details</button>
+</div>
+
+<dialog id="viewer" aria-label="Room view">
+  <div class="vw">
+    <div class="pano" id="pano"><canvas id="panoCv" aria-label="360 degree room view. Drag to look around, scroll or pinch to zoom."></canvas><img id="panoFlat" alt="" hidden><p class="pload" id="panoLoad" role="status">Loading 360° view</p><div class="compass"><i id="needle"></i><span><small>Facing</small><b id="hdg">0°</b></span></div><button class="vclose" type="button" id="vClose" aria-label="Close">×</button><button class="vnav p" type="button" id="vPrev" aria-label="Previous room">‹</button><button class="vnav n" type="button" id="vNext" aria-label="Next room">›</button><p class="drag">360° · drag to look around, pinch or scroll to zoom</p></div>
+    <div class="vfoot"><div><h3 id="vTitle"></h3><p id="vSub"></p></div><button class="btn acc" type="button" id="vBook">Book a viewing</button></div>
+  </div>
+</dialog>
+
+<dialog id="book" aria-label="Book a viewing">
+  <div class="sheet">
+    <form id="bForm" novalidate>
+      <h3>Book a viewing</h3>
+      <p class="lead">Pick a day. The sales team calls to confirm a slot at the experience centre or on site.</p>
+      <div class="fld"><label for="bName">Name</label><input id="bName" autocomplete="name"></div>
+      <div class="two"><div class="fld"><label for="bPhone">Mobile</label><input id="bPhone" type="tel" inputmode="tel" autocomplete="tel"></div><div class="fld"><label for="bDate">Preferred day</label><input id="bDate" type="date"></div></div>
+      <div class="fld"><label for="bUnit">Interested in</label><select id="bUnit"></select></div>
+      <p class="err" id="bErr" role="alert"></p>
+      <div class="sact"><button class="btn ghost" type="button" data-close>Cancel</button><button class="btn acc" type="submit">Request a call back</button></div>
+    </form>
+    <div class="done" id="bDone" role="status"><b>Thanks, <span id="bWho"></span></b><p class="lead" id="bMsg"></p><div class="sact"><button class="btn ghost" type="button" data-close>Close</button><a class="btn acc" id="bWa" href="#" hidden>Send on WhatsApp</a></div></div>
+  </div>
+</dialog>
+
+<dialog id="cust" aria-label="Edit details">
+  <form class="sheet" method="dialog" id="cForm">
+    <h3>Edit details</h3>
+    <p class="lead" id="cLead">Saved in this browser only. Set it up before a meeting, then switch on present mode.</p>
+    <div class="fld"><label for="cName">Project name</label><input id="cName" data-k="name"></div>
+    <div class="two"><div class="fld"><label for="cLoc">Location</label><input id="cLoc" data-k="loc"></div><div class="fld"><label for="cBrand">Developer or broker</label><input id="cBrand" data-k="brand"></div></div>
+    <div class="two"><div class="fld"><label for="cBase">Floor 6 price (crore)</label><input id="cBase" data-k="base" type="number" step="0.1" min="0.5" inputmode="decimal"></div><div class="fld"><label for="cPh">Penthouse price (crore)</label><input id="cPh" data-k="ph" type="number" step="0.5" min="1" inputmode="decimal"></div></div>
+    <div class="fld"><label for="cWa">Sales WhatsApp number, with country code</label><input id="cWa" data-k="wa" inputmode="tel" placeholder="Leave empty to keep enquiries in demo mode"></div>
+    <h4 class="invh">Availability</h4>
+    <div class="inv" id="inv"></div>
+    <label class="chk"><input type="checkbox" id="cPresent"><span>Present mode on this device: hide the Edit button. Tap the project name three times to bring this back.</span></label>
+    <textarea id="cOut" hidden readonly rows="6" aria-label="Settings to paste into config.json" style="width:100%;font:13px ui-monospace,monospace;background:#1b1e1f;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:12px"></textarea>
+    <div class="sact"><button class="btn ghost" type="button" id="cReset">Reset</button><button class="btn ghost" type="button" id="cCopy">Copy settings</button><button class="btn" value="close">Done</button></div>
+  </form>
+</dialog>
+
+<script>
+{
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FINE = matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+const DEF = {name:'Saanjh Residences', loc:'Seafront, Mumbai', brand:'Your Brand', base:8.9, ph:38, wa:'', status:{}, present:false};
+const SHARED = ['name', 'loc', 'brand', 'base', 'ph', 'wa', 'status'];
+let cfg = {...DEF};
+try { cfg = {...DEF, ...JSON.parse(localStorage.getItem('saanjh.v1') || '{}')}; } catch (e) {}
+const save = () => { try { localStorage.setItem('saanjh.v1', JSON.stringify(cfg)); } catch (e) {} };
+const cr = n => '₹' + (Math.round(n * 100) / 100).toFixed(2).replace(/\.?0+$/, '') + ' Cr';
+
+/* Floors on the tower image: 25 bands from floor 30 at the top to floor 6 above the podium */
+const TOP = 4.2, BAND = 2.9, X0 = 43.6, X1 = 60.4;
+const SOLD = [7, 9, 10, 13, 16, 17, 21, 24], HOLD = [12, 20];
+const ST = {avail:'Available', hold:'On hold', sold:'Sold'};
+const stOf = f => { const v = cfg.status && cfg.status[f]; return ST[v] ? v : SOLD.includes(f) ? 'sold' : HOLD.includes(f) ? 'hold' : 'avail'; };
+function floor(f) {
+  if (f >= 29) return {f, kind:'ph', label:'PH', name:'The Crown', type:'Duplex penthouse', area:'6,400 sq ft', h:Math.round(f * 3.4), view:'Sea, skyline and sunset', price:cfg.ph, st:stOf(29)};
+  if (f === 28) return {f, kind:'amen', label:'28', name:'Sky lounge', type:'Residents only', view:'Sunset deck and library'};
+  return {f, kind:'res', label:f + 'A', name:'Sea residence', type:'3 BHK and study', area:'2,850 sq ft', h:Math.round(f * 3.4), view:f >= 18 ? 'Sea and skyline view' : 'Sea view', price:cfg.base + (f - 6) * 0.12, st:stOf(f)};
+}
+const FLOORS = Array.from({length:25}, (_, i) => 30 - i);
+let curFloor = 18, cur = 'tower';
+
+const ROOMS = {
+  res:[
+    {n:'01', t:'Living room', s:'Sea-facing, 24′ × 18′', x:73, y:45, img:'living', pano:'p_living', hd:255},
+    {n:'02', t:'Master suite', s:'Walk-in wardrobe and stone bath', x:46, y:53, img:'master', pano:'p_master', hd:210},
+    {n:'03', t:'Kitchen and dining', s:'Island kitchen, table for eight', x:25, y:20, img:'kitchen', pano:'p_kitchen', hd:300},
+    {n:'04', t:'Bedroom 2', s:'15′ × 12′, with its own bath', x:13, y:55, img:'t_bed2', pano:'p_bed2', hd:180},
+    {n:'05', t:'Study', s:'Work room facing the sea', x:69, y:15, img:'t_study', pano:'p_study', hd:270},
+    {n:'06', t:'Wraparound deck', s:'42 m of sea frontage', x:57, y:86, img:'t_deck', pano:'p_deck', hd:250}
+  ],
+  ph:[
+    {n:'01', t:'Grand salon', s:'Double height, sunken lounge, piano', x:72, y:33, img:'salon', pano:'p_salon', hd:260},
+    {n:'02', t:'Infinity pool terrace', s:'14 m pool facing the sea', x:46, y:66, img:'terrace', pano:'p_terrace', hd:240},
+    {n:'03', t:'Master suite', s:'Stone bath and dressing room', x:20, y:50, img:'t_phmaster', pano:'p_phmaster', hd:200},
+    {n:'04', t:'Chef’s kitchen', s:'With a family dining table', x:22, y:20, img:'t_phkitchen', pano:'p_phkitchen', hd:300},
+    {n:'05', t:'Jacuzzi deck', s:'Outdoor dining for eight', x:86, y:61, img:'t_jacuzzi', pano:'p_jacuzzi', hd:230}
+  ],
+  arr:[
+    {n:'01', t:'Arrival court', s:'Porte-cochère and fountain', img:'arrival', pano:'p_arrival', hd:20},
+    {n:'02', t:'Lobby', s:'Double height, concierge', img:'lobby', pano:'p_lobby', hd:200},
+    {n:'03', t:'Podium garden', s:'Lap pool and pergola', img:'garden', pano:'p_garden', hd:290}
+  ]
+};
+const SHOTS = [
+  {t:'Arrival court', s:'Porte-cochère and fountain', img:'arrival', ar:1.7778},
+  {t:'Lobby', s:'Double height, concierge', img:'lobby', ar:2.3333},
+  {t:'Podium garden', s:'Lap pool and pergola', img:'garden', ar:2.3333}
+];
+
+/* Stage sizing: cover the view; on narrow screens pan sideways instead of cropping */
+function fit(view) {
+  const sc = view.querySelector('.scroller'), st = view.querySelector('.stage');
+  if (!sc || !st) return;
+  const W = sc.clientWidth, H = sc.clientHeight, ar = +st.dataset.ar || 1.7778;
+  if (!W || !H) return;
+  let w = Math.max(W, H * ar), h = w / ar;
+  const pan = w / W > 1.25;
+  if (pan) { h = H; w = H * ar; }
+  st.style.width = w + 'px'; st.style.height = h + 'px';
+  st.style.left = pan ? '0px' : (W - w) / 2 + 'px'; st.style.top = (H - h) / 2 + 'px';
+  sc.classList.toggle('pan', pan);
+  if (pan && !sc.dataset.c) { sc.scrollLeft = (w - W) * (+st.dataset.cx || .5); sc.dataset.c = '1'; }
+  if (!pan) delete sc.dataset.c;
+}
+const views = $$('.view');
+const roV = new ResizeObserver(() => views.forEach(fit));
+roV.observe($('#app'));
+
+/* Tower floors */
+$('#floors').innerHTML = FLOORS.map((f, i) => `<button class="fl${floor(f).kind === 'amen' ? ' amen' : ''}" type="button" data-f="${f}" aria-label="Floor ${f}" style="top:${(TOP + i * BAND).toFixed(2)}%;left:${X0}%;width:${(X1 - X0).toFixed(1)}%;height:${BAND}%"></button>`).join('');
+const fcard = $('#fcard');
+let selF = null;
+function clearFloor() { fcard.classList.remove('on'); $$('.fl.sel').forEach(b => b.classList.remove('sel')); selF = null; }
+function showFloor(btn) {
+  const d = floor(+btn.dataset.f);
+  $$('.fl.sel').forEach(b => b.classList.remove('sel')); btn.classList.add('sel'); selF = d.f;
+  fcard.innerHTML = d.kind === 'amen'
+    ? `<small>Floor ${d.f}</small><div class="big"><b>${esc(d.name)}</b></div><p>${esc(d.type)} · ${esc(d.view)}</p>`
+    : `<small>${d.kind === 'ph' ? 'Floors 29 and 30' : 'Floor ' + d.f}</small><div class="big"><b>${esc(d.label)}</b><span>${esc(d.name)}</span></div><p>${esc(d.type)} · ${esc(d.area)} carpet</p><p>${d.h} m up · ${esc(d.view)}</p><p class="st"><i class="dot ${d.st}"></i>${ST[d.st]} · from ${esc(cr(d.price))}</p><button class="btn enter" type="button" data-enter="${d.f}">${d.kind === 'ph' ? 'Enter the penthouse' : 'Enter this floor'}</button>`;
+  const v = $('#v-tower').getBoundingClientRect(), r = btn.getBoundingClientRect();
+  const narrow = v.width < 640;
+  let x = r.right + 18, y = r.top + r.height / 2 - 90;
+  if (x + 300 > v.width - 12) x = r.left - 318;
+  if (narrow) { x = 16; y = v.height - (d.kind === 'amen' ? 170 : 290); }
+  fcard.style.width = narrow ? 'calc(100% - 32px)' : '300px';
+  fcard.style.left = Math.max(12, x) + 'px';
+  fcard.style.top = (narrow ? y : Math.min(Math.max(120, y), v.height - 250)) + 'px';
+  fcard.classList.add('on');
+  $('#tHint').style.visibility = 'hidden';
+}
+$('#floors').addEventListener('pointerover', e => { const b = e.target.closest('.fl'); if (b && e.pointerType === 'mouse') showFloor(b); });
+$('#floors').addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') clearFloor(); });
+$('#floors').addEventListener('focusin', e => { const b = e.target.closest('.fl'); if (b && b.matches(':focus-visible')) showFloor(b); });
+$('#floors').addEventListener('click', e => {
+  const b = e.target.closest('.fl'); if (!b) return;
+  if (!FINE && selF !== +b.dataset.f) { showFloor(b); return; }
+  enterFloor(+b.dataset.f, b);
+});
+fcard.addEventListener('click', e => { const b = e.target.closest('[data-enter]'); if (b) enterFloor(+b.dataset.enter, $(`.fl[data-f="${b.dataset.enter}"]`)); });
+
+function enterFloor(f, btn) {
+  const d = floor(f);
+  if (d.kind === 'amen') return;
+  clearFloor();
+  const target = d.kind === 'ph' ? 'ph' : 'res';
+  if (d.kind === 'res') { curFloor = f; renderUnit(); }
+  const st = $('#v-tower .stage');
+  if (!RM && btn && st.animate) {
+    const s = st.getBoundingClientRect(), r = btn.getBoundingClientRect();
+    st.style.transformOrigin = `${((r.left + r.width / 2 - s.left) / s.width * 100).toFixed(1)}% ${((r.top + r.height / 2 - s.top) / s.height * 100).toFixed(1)}%`;
+    st.animate([{transform:'scale(1)', opacity:1}, {transform:'scale(3.2)', opacity:0}], {duration:700, easing:'cubic-bezier(.6,0,.4,1)', fill:'forwards'}).onfinish = () => show(target);
+  } else show(target);
+}
+
+/* Room hotspots */
+const rcard = $('#rcard');
+let cardRoom = null;
+const spotsHtml = key => ROOMS[key].map((r, i) => `<button class="spot${r.img ? ' has' : ''}" type="button" data-k="${key}" data-i="${i}" style="left:${r.x}%;top:${r.y}%" aria-label="${esc(r.t)}">${r.n}</button>`).join('');
+$('#spRes').innerHTML = spotsHtml('res'); $('#spPh').innerHTML = spotsHtml('ph');
+function showRoom(btn) {
+  const r = ROOMS[btn.dataset.k][+btn.dataset.i];
+  cardRoom = {k:btn.dataset.k, i:+btn.dataset.i};
+  $$('.spot.sel').forEach(b => b.classList.remove('sel')); btn.classList.add('sel');
+  rcard.innerHTML = (r.img ? `<img src="img/${r.img}.webp" alt="">` : '') + `<div><b>${r.n} · ${esc(r.t)}</b><p>${esc(r.s)}</p>${r.img ? `<button class="btn go" type="button" data-open>${FINE ? 'Click to open the 360° view' : 'Open the 360° view'}</button>` : '<p>Shown in the plan view only in this demo.</p>'}</div>`;
+  const v = btn.closest('.view').getBoundingClientRect(), b = btn.getBoundingClientRect();
+  const narrow = v.width < 640, ch = r.img ? 290 : 120;
+  let x = b.left + b.width / 2 - 145, y = b.top - ch - 10;
+  if (y < 110) y = b.bottom + 12;
+  if (narrow) { x = 16; y = 112; rcard.style.width = 'calc(100% - 32px)'; } else { rcard.style.width = '290px'; x = Math.min(Math.max(12, x), v.width - 302); y = Math.min(y, v.height - ch - 12); }
+  rcard.style.left = x + 'px'; rcard.style.top = y + 'px';
+  rcard.classList.add('on');
+}
+function hideRoom() { rcard.classList.remove('on'); $$('.spot.sel').forEach(b => b.classList.remove('sel')); cardRoom = null; }
+$$('.spots').forEach(sp => {
+  sp.addEventListener('pointerover', e => { const b = e.target.closest('.spot'); if (b && e.pointerType === 'mouse') showRoom(b); });
+  sp.addEventListener('focusin', e => { const b = e.target.closest('.spot'); if (b && b.matches(':focus-visible')) showRoom(b); });
+  sp.addEventListener('click', e => {
+    const b = e.target.closest('.spot'); if (!b) return;
+    const r = ROOMS[b.dataset.k][+b.dataset.i];
+    if (FINE && r.img) openViewer(b.dataset.k, +b.dataset.i); else showRoom(b);
+  });
+});
+$$('.stage').forEach(s => s.addEventListener('pointerover', e => { if (e.pointerType === 'mouse' && !e.target.closest('.spot')) hideRoom(); }));
+rcard.addEventListener('click', e => { if (e.target.closest('[data-open]') && cardRoom) openViewer(cardRoom.k, cardRoom.i); });
+$('#app').addEventListener('click', e => {
+  if (FINE) return;
+  if (!e.target.closest('.spot,.rcard')) hideRoom();
+  if (!e.target.closest('.fl,.fcard')) clearFloor();
+});
+
+/* Unit panels */
+function renderUnit() {
+  const d = floor(curFloor), p = floor(29);
+  $('#unitRes').innerHTML = `<h2>Residence ${esc(d.label)}</h2><p>${esc(d.type)} · ${esc(d.view)}</p><div class="row"><span><b>${esc(d.area)}</b> carpet</span><span><b>${d.h} m</b> up</span><span><i class="dot ${d.st}"></i>${ST[d.st]}</span></div><div class="row"><span>From <b>${esc(cr(d.price))}</b></span></div><div class="acts"><button class="btn acc" type="button" data-book="${esc(d.label)}">Book a viewing</button></div>`;
+  $('#unitPh').innerHTML = `<h2>${esc(p.name)}</h2><p>${esc(p.type)} on floors 29 and 30 · ${esc(p.view)}</p><div class="row"><span><b>${esc(p.area)}</b> carpet</span><span><b>${p.h} m</b> up</span><span><i class="dot"></i>Available</span></div><div class="row"><span>From <b>${esc(cr(p.price))}</b></span></div><div class="acts"><button class="btn acc" type="button" data-book="Penthouse">Book a viewing</button></div>`;
+  $('#floorSel').innerHTML = FLOORS.filter(f => f <= 27).map(f => { const x = floor(f); return `<option value="${f}"${f === curFloor ? ' selected' : ''}>${x.label} · ${ST[x.st]}</option>`; }).join('');
+}
+$('#floorSel').addEventListener('change', e => { curFloor = +e.target.value; renderUnit(); });
+
+/* Time of day */
+function tod() {
+  const v = +$('#tod').value, mins = 16 * 60 + v / 100 * 360, h = Math.floor(mins / 60), m = Math.floor(mins % 60);
+  $('#todOut').textContent = ((h - 1) % 12 + 1) + ':' + String(m).padStart(2, '0') + ' PM';
+  const t = Math.min(1, Math.max(0, (v - 22) / 58));
+  $('#nightImg').style.opacity = (t * t * (3 - 2 * t)).toFixed(3);
+}
+$('#tod').addEventListener('input', tod);
+
+/* Arrival */
+let shot = 0;
+$('#thumbs').insertAdjacentHTML('beforeend', SHOTS.map((s, i) => `<button class="th" type="button" data-i="${i}" aria-pressed="${i === 0}"><img src="img/${s.img}.webp" alt=""><span><b>${esc(s.t)}</b><span>${esc(s.s)}</span></span></button>`).join('') + '<button class="btn acc arr360" type="button" id="arr360">Open the 360° view</button>');
+$('#arr360').addEventListener('click', () => openViewer('arr', shot));
+$('#thumbs').addEventListener('click', e => {
+  const b = e.target.closest('.th'); if (!b) return;
+  shot = +b.dataset.i; const s = SHOTS[shot];
+  $$('.th').forEach(x => x.setAttribute('aria-pressed', x === b));
+  const img = $('#arrImg'), st = $('#arrStage');
+  const swap = () => { img.getAnimations().forEach(a => a.cancel()); img.src = `img/${s.img}.webp`; img.alt = s.t; st.dataset.ar = s.ar; delete $('#v-arr .scroller').dataset.c; fit($('#v-arr')); $('#arrTitle').textContent = s.t; if (!RM && img.animate) img.animate([{opacity:0}, {opacity:1}], {duration:450}); };
+  if (!RM && img.animate) img.animate([{opacity:1}, {opacity:0}], {duration:250, fill:'forwards'}).onfinish = swap; else swap();
+});
+
+/* Views and tabs */
+const TABS = {tower:'res', res:'res', ph:'ph', arr:'arr'};
+const HASH = {tower:'tower', res:'residence', ph:'penthouse', arr:'arrival'};
+function show(v) {
+  cur = v; hideRoom(); clearFloor();
+  views.forEach(x => x.classList.toggle('on', x.id === 'v-' + v));
+  $$('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === TABS[v])));
+  const el = $('#v-' + v), st = el.querySelector('.stage');
+  fit(el);
+  if (v === 'tower') { const t = $('#v-tower .stage'); if (t.getAnimations) t.getAnimations().forEach(a => a.cancel()); $('#tHint').style.visibility = ''; }
+  else if (!RM && st.animate) st.animate([{transform:'scale(1.08)', opacity:.2}, {transform:'scale(1)', opacity:1}], {duration:800, easing:'cubic-bezier(.2,.7,.2,1)'});
+  if (location.hash.slice(1) !== HASH[v]) history.replaceState(null, '', '#' + HASH[v]);
+  applyCfg();
+}
+$('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const t = b.dataset.tab; show(t === 'res' ? (cur === 'res' ? 'res' : 'tower') : t); });
+$('.tabs').addEventListener('keydown', e => { if (!/Arrow(Left|Right)/.test(e.key)) return; const bs = $$('.tabs button'), i = bs.findIndex(b => b.getAttribute('aria-selected') === 'true'); const n = bs[(i + (e.key === 'ArrowRight' ? 1 : 2)) % 3]; n.click(); n.focus(); });
+$$('[data-go]').forEach(b => b.addEventListener('click', () => show(b.dataset.go)));
+const fromHash = () => Object.keys(HASH).find(x => HASH[x] === location.hash.slice(1)) || null;
+addEventListener('hashchange', () => { const k = fromHash(); if (k && k !== cur) show(k); });
+
+/* Room viewer: 360° equirectangular panoramas drawn with a small WebGL shader */
+const viewer = $('#viewer'), pano = $('#pano'), cv = $('#panoCv'), flat = $('#panoFlat'), load = $('#panoLoad');
+let vk = 'res', vi = 0, yaw = 0, pitch = 0, fov = 75, vYaw = 0, idle = 0, raf = 0, last = 0, gl = null, prog = null, tex = null, ready = false, token = 0;
+const ptrs = new Map();
+let pinch0 = 0, fov0 = 75;
+const withImg = k => ROOMS[k].map((r, i) => r.img ? i : -1).filter(i => i >= 0);
+function initGL() {
+  try { gl = cv.getContext('webgl', {antialias:false, preserveDrawingBuffer:false}); } catch (e) { gl = null; }
+  if (!gl) return false;
+  const sh = (t, src) => { const o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); return o; };
+  prog = gl.createProgram();
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
+  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, 'precision highp float;uniform sampler2D t;uniform vec2 r;uniform float yw,pt,f;void main(){vec2 p=gl_FragCoord.xy/r*2.-1.;p.x*=r.x/r.y;vec3 d=normalize(vec3(p*f,-1.));float c=cos(pt),s=sin(pt);d=vec3(d.x,d.y*c-d.z*s,d.y*s+d.z*c);c=cos(yw);s=sin(yw);d=vec3(d.x*c-d.z*s,d.y,d.x*s+d.z*c);float u=atan(d.x,-d.z)/6.2831853+.5;float v=.5-asin(clamp(d.y,-1.,1.))/3.1415927;gl_FragColor=texture2D(t,vec2(u,v));}'));
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { gl = null; return false; }
+  gl.useProgram(prog);
+  const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  const a = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+  tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+  [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v));
+  return true;
+}
+const hasGL = initGL();
+if (!hasGL) { cv.hidden = true; flat.hidden = false; }
+function size() {
+  const dpr = Math.min(devicePixelRatio || 1, 2), w = pano.clientWidth, h = pano.clientHeight;
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  if (gl) gl.viewport(0, 0, cv.width, cv.height);
+}
+async function fetchImg(url) {
+  const res = await fetch(url);
+  const total = +res.headers.get('Content-Length') || 0;
+  if (!res.body || !res.body.getReader) return URL.createObjectURL(await res.blob());
+  const rd = res.body.getReader(), parts = []; let got = 0;
+  for (;;) { const {done, value} = await rd.read(); if (done) break; parts.push(value); got += value.length; load.textContent = 'Loading 360° view · ' + (total ? Math.round(got / total * 100) + '%' : (got / 1048576).toFixed(1) + ' MB'); }
+  return URL.createObjectURL(new Blob(parts, {type:'image/webp'}));
+}
+async function openViewer(k, i) {
+  vk = k; vi = i; hideRoom();
+  const r = ROOMS[k][i], my = ++token;
+  $('#vTitle').textContent = r.n + ' · ' + r.t; $('#vSub').textContent = r.s;
+  if (!viewer.open) viewer.showModal();
+  size(); yaw = 0; pitch = 0; fov = innerWidth < 640 ? 85 : 75; vYaw = 0; idle = 0; ready = false;
+  load.hidden = false; load.textContent = 'Loading 360° view';
+  const src = `img/${r.pano}.webp`;
+  if (!hasGL) { flat.src = src; flat.alt = r.t; load.hidden = true; return; }
+  try {
+    const url = await fetchImg(src);
+    const im = new Image(); im.src = url; await im.decode();
+    if (my !== token) { URL.revokeObjectURL(url); return; }
+    gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im);
+    URL.revokeObjectURL(url);
+    ready = true; load.hidden = true;
+  } catch (e) { if (my === token) load.textContent = 'Could not load this view. Try again.'; }
+  cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(tick);
+}
+function draw() {
+  if (!gl || !ready) return;
+  gl.uniform2f(gl.getUniformLocation(prog, 'r'), cv.width, cv.height);
+  gl.uniform1f(gl.getUniformLocation(prog, 'yw'), yaw);
+  gl.uniform1f(gl.getUniformLocation(prog, 'pt'), pitch);
+  gl.uniform1f(gl.getUniformLocation(prog, 'f'), Math.tan(fov * Math.PI / 360));
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  const r = ROOMS[vk][vi], h = Math.round(((r.hd + yaw * 180 / Math.PI) % 360 + 360) % 360);
+  $('#hdg').textContent = h + '° ' + ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(h / 45) % 8];
+  $('#needle').style.transform = `rotate(${-h}deg)`;
+}
+function tick(now) {
+  if (!viewer.open) return;
+  raf = requestAnimationFrame(tick);
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (!ptrs.size) {
+    idle += dt;
+    yaw += vYaw * dt; vYaw *= Math.pow(.04, dt);
+    if (!RM && idle > 2.5) yaw += .06 * dt;
+  }
+  const lim = Math.max(0, Math.PI / 2 - fov * Math.PI / 360 - .05);
+  pitch = Math.max(-lim, Math.min(lim, pitch));
+  draw();
+}
+pano.addEventListener('pointerdown', e => {
+  if (e.target.closest('button')) return;
+  ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY, t:performance.now()}); pano.setPointerCapture(e.pointerId); idle = 0; vYaw = 0;
+  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); fov0 = fov; }
+});
+pano.addEventListener('pointermove', e => {
+  const p = ptrs.get(e.pointerId); if (!p) return;
+  if (ptrs.size === 2) {
+    p.x = e.clientX; p.y = e.clientY;
+    const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
+    if (pinch0) fov = Math.max(40, Math.min(100, fov0 * pinch0 / d));
+    return;
+  }
+  const k = (fov * Math.PI / 180) / pano.clientHeight, now = performance.now();
+  const dx = e.clientX - p.x, dy = e.clientY - p.y;
+  yaw -= dx * k; pitch += dy * k;
+  vYaw = -dx * k / Math.max(.008, (now - p.t) / 1000);
+  p.x = e.clientX; p.y = e.clientY; p.t = now; idle = 0;
+});
+const endPtr = e => {
+  const p = ptrs.get(e.pointerId); ptrs.delete(e.pointerId);
+  if (ptrs.size < 2) pinch0 = 0;
+  if (ptrs.size) { vYaw = 0; return; }
+  if (!p || performance.now() - p.t > 80) vYaw = 0;
+  vYaw = Math.max(-6, Math.min(6, vYaw));
+};
+pano.addEventListener('pointerup', endPtr); pano.addEventListener('pointercancel', endPtr);
+pano.addEventListener('wheel', e => { e.preventDefault(); fov = Math.max(40, Math.min(100, fov + e.deltaY * .05)); idle = 0; }, {passive:false});
+const step = d => { const L = withImg(vk), p = L.indexOf(vi); openViewer(vk, L[(p + d + L.length) % L.length]); };
+$('#vPrev').addEventListener('click', () => step(-1));
+$('#vNext').addEventListener('click', () => step(1));
+$('#vClose').addEventListener('click', () => viewer.close());
+viewer.addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft') { yaw -= .15; idle = 0; e.preventDefault(); }
+  if (e.key === 'ArrowRight') { yaw += .15; idle = 0; e.preventDefault(); }
+  if (e.key === 'ArrowUp') { pitch += .1; idle = 0; e.preventDefault(); }
+  if (e.key === 'ArrowDown') { pitch -= .1; idle = 0; e.preventDefault(); }
+  if (e.key === 'PageDown') step(1);
+  if (e.key === 'PageUp') step(-1);
+});
+viewer.addEventListener('click', e => { if (e.target === viewer) viewer.close(); });
+viewer.addEventListener('close', () => { token++; ptrs.clear(); });
+const roP = new ResizeObserver(() => { if (viewer.open) { size(); draw(); } });
+roP.observe(pano);
+$('#vBook').addEventListener('click', () => { viewer.close(); openBook(vk === 'ph' ? 'Penthouse' : floor(curFloor).label); });
+
+/* Booking */
+const book = $('#book');
+function openBook(unit) {
+  const opts = ['Penthouse', ...FLOORS.filter(f => f <= 27).map(floor).filter(d => d.st !== 'sold').map(d => 'Residence ' + d.label), 'Not sure yet'];
+  $('#bUnit').innerHTML = opts.map(o => `<option>${esc(o)}</option>`).join('');
+  const want = unit === 'Penthouse' ? 'Penthouse' : unit ? 'Residence ' + unit : '';
+  $('#bUnit').value = opts.includes(want) ? want : 'Not sure yet';
+  $('#bForm').style.display = ''; $('#bDone').classList.remove('on'); $('#bErr').textContent = '';
+  book.showModal();
+}
+$('#bookBtn').addEventListener('click', () => openBook(cur === 'ph' ? 'Penthouse' : cur === 'res' ? floor(curFloor).label : ''));
+$('#app').addEventListener('click', e => { const b = e.target.closest('[data-book]'); if (b) openBook(b.dataset.book); });
+$('#bForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const n = $('#bName').value.trim(), p = $('#bPhone').value.replace(/\D/g, '');
+  if (!n) { $('#bErr').textContent = 'Please add your name.'; return; }
+  if (p.length < 10) { $('#bErr').textContent = 'Please add a 10-digit mobile number.'; return; }
+  $('#bWho').textContent = n.split(' ')[0];
+  const wa = String(cfg.wa || '').replace(/\D/g, ''), wl = $('#bWa');
+  if (wa.length >= 10) {
+    const msg = `Hi, I would like to book a viewing at ${cfg.name}.\nName: ${n}\nMobile: ${p}\nInterested in: ${$('#bUnit').value}` + ($('#bDate').value ? `\nPreferred day: ${$('#bDate').value}` : '');
+    wl.href = 'https://wa.me/' + wa + '?text=' + encodeURIComponent(msg); wl.hidden = false;
+    $('#bMsg').textContent = 'One last step: send your request to the sales team on WhatsApp, and they will call you to confirm a slot.';
+  } else {
+    wl.hidden = true;
+    $('#bMsg').textContent = 'This is a demo, so nothing was sent. Add the sales WhatsApp number in Edit details and requests go straight to the team.';
+  }
+  $('#bForm').style.display = 'none'; $('#bDone').classList.add('on'); $('#bForm').reset();
+});
+$$('[data-close]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
+{ const t = new Date(); $('#bDate').min = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); }
+
+/* Edit details */
+const cust = $('#cust');
+/* Shared settings: the owner's edits are stored in the artifact's database so everyone who opens the link sees them */
+let mode = window.claude && window.claude.use ? 'wait' : 'local', sdb = null, loaded = false, writing = false, again = false, wTimer = 0;
+function applyCfg() {
+  $('#pName').textContent = cfg.name; $('#pSub').textContent = cfg.loc; $('#brand').textContent = cfg.brand;
+  document.title = cfg.name;
+  $('#edit').style.display = cfg.present || cur !== 'tower' || (mode !== 'local' && mode !== 'shared') ? 'none' : 'inline-flex';
+}
+function rerender() { applyCfg(); renderUnit(); if (selF !== null) { const b = $(`.fl[data-f="${selF}"]`); if (b && fcard.classList.contains('on')) showFloor(b); } }
+const fillCust = () => {
+  $$('#cForm [data-k]').forEach(i => { i.value = cfg[i.dataset.k] ?? ''; });
+  $('#cPresent').checked = !!cfg.present;
+  $('#inv').innerHTML = [29, ...FLOORS.filter(f => f <= 27)].map(f => `<label>${f === 29 ? 'Penthouse' : 'Floor ' + f}<select data-f="${f}">${Object.keys(ST).map(k => `<option value="${k}"${stOf(f) === k ? ' selected' : ''}>${ST[k]}</option>`).join('')}</select></label>`).join('');
+  $('#cLead').textContent = mode === 'shared' ? 'Changes are saved for everyone who opens this link. Present mode is for this device only.' : 'Saved in this browser only. To change it for every visitor, copy the settings and paste them into config.json in the repository.';
+  $('#cCopy').hidden = mode === 'shared';
+};
+function payload() { const o = {}; SHARED.forEach(k => { o[k] = cfg[k]; }); o.status = {...(cfg.status || {})}; return o; }
+async function writeShared() {
+  if (mode !== 'shared' || !loaded) return;
+  if (writing) { again = true; return; }
+  writing = true;
+  try { await sdb.doc('settings/main').set(payload()); } catch (e) { $('#cLead').textContent = 'Could not save for everyone just now. Your changes show on this device; try again in a moment.'; }
+  writing = false;
+  if (again) { again = false; writeShared(); }
+}
+const queueWrite = () => { clearTimeout(wTimer); wTimer = setTimeout(writeShared, 700); };
+$('#edit').addEventListener('click', () => { fillCust(); cust.showModal(); });
+$('#cForm').addEventListener('input', e => {
+  const i = e.target;
+  if (i.id === 'cPresent') { cfg.present = i.checked; save(); applyCfg(); return; }
+  if (i.dataset.f) cfg.status = {...(cfg.status || {}), [i.dataset.f]:i.value};
+  else if (i.dataset.k) cfg[i.dataset.k] = i.type === 'number' ? (+i.value || DEF[i.dataset.k]) : (i.dataset.k === 'wa' ? i.value.trim() : (i.value || DEF[i.dataset.k]));
+  else return;
+  save(); rerender(); queueWrite();
+});
+$('#cReset').addEventListener('click', () => { const pr = cfg.present; cfg = {...DEF, present:pr}; save(); rerender(); fillCust(); queueWrite(); });
+/* Outside Claude (for example GitHub Pages): settings come from config.json; the Edit button shows only with ?edit in the address */
+const EDIT_URL = /[?&]edit\b/.test(location.search);
+if (mode === 'local') {
+  if (!EDIT_URL) mode = 'none';
+  fetch('config.json', {cache:'no-cache'}).then(r => r.ok ? r.json() : null).then(d => {
+    if (!d) return;
+    let local = {};
+    try { local = EDIT_URL ? JSON.parse(localStorage.getItem('saanjh.v1') || '{}') : {}; } catch (e) {}
+    SHARED.forEach(k => { const v = k in local ? local[k] : d[k]; if (v !== undefined) cfg[k] = k === 'status' ? {...v} : v; });
+    rerender();
+  }).catch(() => {});
+}
+$('#cCopy').addEventListener('click', async () => {
+  const t = JSON.stringify(payload(), null, 2);
+  try { await navigator.clipboard.writeText(t); $('#cCopy').textContent = 'Copied. Paste it into config.json'; }
+  catch (e) { $('#cOut').hidden = false; $('#cOut').value = t; $('#cOut').select(); }
+});
+(async () => {
+  if (mode !== 'wait') return;
+  try {
+    const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
+    if (!db) { mode = 'local'; applyCfg(); return; }
+    sdb = db;
+    const canEdit = user ? !!((await user.isOwner()) || (await user.canEdit())) : false;
+    mode = canEdit ? 'shared' : 'view';
+    applyCfg();
+    db.doc('settings/main').onSnapshot(snap => {
+      if (snap.exists) { const d = snap.data(); SHARED.forEach(k => { if (d[k] !== undefined) cfg[k] = k === 'status' ? {...d[k]} : d[k]; }); rerender(); if (cust.open) fillCust(); }
+      if (!snap.metadata || !snap.metadata.fromCache) loaded = true;
+    }, () => {});
+  } catch (e) { mode = 'local'; applyCfg(); }
+})();
+let taps = 0, tapT = 0, tapTimer = 0;
+$('#idBtn').addEventListener('click', () => {
+  const now = Date.now(); taps = now - tapT < 600 ? taps + 1 : 1; tapT = now;
+  clearTimeout(tapTimer);
+  if (taps >= 3 && (mode === 'local' || mode === 'shared')) { taps = 0; cfg.present = false; save(); applyCfg(); fillCust(); cust.showModal(); }
+  else tapTimer = setTimeout(() => { if (taps === 1 && cur !== 'tower') show('tower'); taps = 0; }, 620);
+});
+
+/* Preload the other views */
+addEventListener('load', () => ['cut', 'night', 'ph', 'living', 'master', 'kitchen', 'salon', 'terrace', 'arrival', 'lobby', 'garden', 't_bed2', 't_study', 't_deck', 't_phmaster', 't_phkitchen', 't_jacuzzi'].forEach(n => { const i = new Image(); i.src = `img/${n}.webp`; }));
+
+if (!FINE) $$('[data-touch]').forEach(e => { e.textContent = e.dataset.touch; });
+renderUnit(); tod();
+show(fromHash() || 'tower');
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#bForm input,#bForm select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
