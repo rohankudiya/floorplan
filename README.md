@@ -16,8 +16,9 @@ Edit `config.json`:
 | `wa` | Sales WhatsApp number with country code, e.g. `919820000000`. Empty keeps enquiries in demo mode |
 | `status` | Each floor (6 to 27, and 29 for the penthouse): `avail`, `hold` or `sold` |
 | `rera` | MahaRERA registration number, shown on the Project tab. Empty shows a placeholder line |
-| `progress` | Construction progress: `updated` (text date), `pct`, `slabs` cast of `total`, `photo` (file in `img/`), and `milestones` as `[name, "done"/"now"/"next", note]` |
+| `progress` | Construction progress: `updated` (text date), `pct`, `slabs` cast of `total`, `photo` (file in `img/`), `sample` (`true` labels the photo as an AI sample; remove it for a real site photo), and `milestones` as `[name, "done"/"now"/"next", note]` |
 | `specs` | Specifications as `[category, [items]]` |
+| `materials` | Materials and brands. Each entry: `cat` (group), `m` (material), `b` (brand), `g` (grade), `w` (where it goes), `st` (`used`, `ordered` or `planned`), `std` (Indian Standard, optional) and `doc` (optional `https://` link, or a file under `docs/`, for the bill or test certificate). An empty list hides the section |
 | `projects` | The developer's other projects: `t`, `loc`, `st` (`done` or `uc`), `note`, `img` (file in `img/`) |
 
 You can also open the page with `?edit` at the end of the address, change things in **Edit details**, press **Copy settings** and paste the result into `config.json`. Without `?edit`, visitors never see the Edit button.

@@ -68,15 +68,16 @@
         "next",
         "Dec 2028, as per RERA"
       ]
-    ]
+    ],
+    "sample": true
   },
   "specs": [
     [
       "Structure",
       [
         "Earthquake-resistant RCC frame, designed for seismic zone III",
-        "Fe 550D TMT steel (Tata Tiscon or equivalent)",
-        "OPC 53-grade cement (UltraTech or equivalent)",
+        "Fe 550D TMT steel reinforcement",
+        "OPC 53-grade cement, M40 and M50 concrete",
         "AAC block masonry with gypsum finish"
       ]
     ],
@@ -91,15 +92,15 @@
     [
       "Plumbing and bathrooms",
       [
-        "Concealed CPVC water lines (Astral or equivalent)",
-        "Sanitaryware by Kohler or equivalent",
+        "Concealed CPVC water lines",
+        "Wall-hung sanitaryware",
         "Hot and cold mixers, rain shower in master bath"
       ]
     ],
     [
       "Electrical",
       [
-        "Fire-retardant copper wiring (Polycab or equivalent)",
+        "Flame-retardant copper wiring",
         "Modular switches, video door phone",
         "Power back-up for lifts, common areas and selected points in each home"
       ]
@@ -152,5 +153,142 @@
       "img": "cons"
     }
   ],
-  "analytics": ""
+  "analytics": "",
+  "materials": [
+    {
+      "cat": "Structure",
+      "m": "Cement",
+      "b": "UltraTech",
+      "g": "OPC 53 grade",
+      "w": "Slabs, columns and beams",
+      "st": "used",
+      "std": "IS 269"
+    },
+    {
+      "cat": "Structure",
+      "m": "Steel bars",
+      "b": "Tata Tiscon",
+      "g": "Fe 550D TMT",
+      "w": "All reinforcement",
+      "st": "used",
+      "std": "IS 1786"
+    },
+    {
+      "cat": "Structure",
+      "m": "Ready-mix concrete",
+      "b": "ACC",
+      "g": "M40 and M50",
+      "w": "Foundation and tower",
+      "st": "used",
+      "std": "IS 4926"
+    },
+    {
+      "cat": "Walls and waterproofing",
+      "m": "Wall blocks",
+      "b": "Magicrete",
+      "g": "AAC blocks, 200 and 100 mm",
+      "w": "Outer and inner walls",
+      "st": "used",
+      "std": "IS 2185 (Part 3)"
+    },
+    {
+      "cat": "Walls and waterproofing",
+      "m": "Waterproofing",
+      "b": "Dr. Fixit",
+      "g": "Membrane and liquid coating",
+      "w": "Basement so far; terrace and bathrooms next",
+      "st": "used",
+      "std": ""
+    },
+    {
+      "cat": "Plumbing",
+      "m": "Water pipes",
+      "b": "Astral",
+      "g": "CPVC, concealed",
+      "w": "Kitchen and bathrooms",
+      "st": "ordered",
+      "std": "IS 15778"
+    },
+    {
+      "cat": "Plumbing",
+      "m": "Sanitaryware",
+      "b": "Kohler",
+      "g": "Wall-hung, vitreous china",
+      "w": "All bathrooms",
+      "st": "planned",
+      "std": "IS 2556"
+    },
+    {
+      "cat": "Plumbing",
+      "m": "Taps and showers",
+      "b": "Jaquar",
+      "g": "Brass, chrome finish",
+      "w": "Kitchen and bathrooms",
+      "st": "planned",
+      "std": ""
+    },
+    {
+      "cat": "Electrical and lifts",
+      "m": "Wiring",
+      "b": "Polycab",
+      "g": "Flame-retardant copper",
+      "w": "Every home and common areas",
+      "st": "ordered",
+      "std": "IS 694"
+    },
+    {
+      "cat": "Electrical and lifts",
+      "m": "Switches",
+      "b": "Legrand",
+      "g": "Modular",
+      "w": "Every home",
+      "st": "planned",
+      "std": "IS 3854"
+    },
+    {
+      "cat": "Electrical and lifts",
+      "m": "Lifts",
+      "b": "Schindler",
+      "g": "4 high-speed, 1 for stretchers",
+      "w": "Tower core",
+      "st": "ordered",
+      "std": "IS 17900"
+    },
+    {
+      "cat": "Windows and finishes",
+      "m": "Window glass",
+      "b": "Saint-Gobain",
+      "g": "Toughened, double glazed",
+      "w": "Facade, up to floor 9 so far",
+      "st": "used",
+      "std": "IS 2553"
+    },
+    {
+      "cat": "Windows and finishes",
+      "m": "Window frames",
+      "b": "Jindal Aluminium",
+      "g": "Powder-coated sliding",
+      "w": "Facade, up to floor 9 so far",
+      "st": "used",
+      "std": ""
+    },
+    {
+      "cat": "Windows and finishes",
+      "m": "Floor tiles",
+      "b": "Kajaria",
+      "g": "Vitrified, anti-skid",
+      "w": "Bathrooms and deck",
+      "st": "planned",
+      "std": "IS 15622"
+    },
+    {
+      "cat": "Windows and finishes",
+      "m": "Paint",
+      "b": "Asian Paints",
+      "g": "Low-VOC emulsion",
+      "w": "Inside walls and ceilings",
+      "st": "planned",
+      "std": ""
+    }
+  ]
 }
