@@ -29,5 +29,127 @@
     "26": "avail",
     "27": "avail",
     "29": "avail"
-  }
+  },
+  "rera": "",
+  "progress": {
+    "updated": "15 Dec 2026",
+    "pct": 58,
+    "slabs": 18,
+    "total": 30,
+    "photo": "cons",
+    "milestones": [
+      [
+        "Excavation and piling",
+        "done",
+        "Completed Mar 2025"
+      ],
+      [
+        "Basements and podium slabs",
+        "done",
+        "Completed Nov 2025"
+      ],
+      [
+        "Tower slabs",
+        "now",
+        "18 of 30 floors cast"
+      ],
+      [
+        "Facade and glazing",
+        "now",
+        "Up to floor 9"
+      ],
+      [
+        "Internal finishing",
+        "next",
+        "From Jun 2027"
+      ],
+      [
+        "Occupancy certificate",
+        "next",
+        "Dec 2028, as per RERA"
+      ]
+    ]
+  },
+  "specs": [
+    [
+      "Structure",
+      [
+        "Earthquake-resistant RCC frame, designed for seismic zone III",
+        "Fe 550D TMT steel (Tata Tiscon or equivalent)",
+        "OPC 53-grade cement (UltraTech or equivalent)",
+        "AAC block masonry with gypsum finish"
+      ]
+    ],
+    [
+      "Flooring",
+      [
+        "Imported marble in living and dining",
+        "Engineered wood in bedrooms",
+        "Anti-skid vitrified tiles in bathrooms and deck"
+      ]
+    ],
+    [
+      "Plumbing and bathrooms",
+      [
+        "Concealed CPVC water lines (Astral or equivalent)",
+        "Sanitaryware by Kohler or equivalent",
+        "Hot and cold mixers, rain shower in master bath"
+      ]
+    ],
+    [
+      "Electrical",
+      [
+        "Fire-retardant copper wiring (Polycab or equivalent)",
+        "Modular switches, video door phone",
+        "Power back-up for lifts, common areas and selected points in each home"
+      ]
+    ],
+    [
+      "Doors and windows",
+      [
+        "Aluminium sliding windows with double glazing",
+        "Engineered timber main door with digital lock",
+        "Laminated flush doors inside"
+      ]
+    ],
+    [
+      "Kitchen",
+      [
+        "Quartz platform with stainless steel sink",
+        "Provision for water purifier, chimney and hob",
+        "Utility area with washing machine point"
+      ]
+    ],
+    [
+      "Safety",
+      [
+        "Sprinklers and smoke detectors in every home",
+        "CCTV in common areas, three-tier security",
+        "Four high-speed lifts including a stretcher lift"
+      ]
+    ]
+  ],
+  "projects": [
+    {
+      "t": "Aster Court",
+      "loc": "Chembur",
+      "st": "done",
+      "note": "Completed 2021 · 112 homes · OC received",
+      "img": "proj1"
+    },
+    {
+      "t": "Palm Grove Towers",
+      "loc": "Ghatkopar",
+      "st": "done",
+      "note": "Completed 2024 · 368 homes · OC received",
+      "img": "proj2"
+    },
+    {
+      "t": "this project",
+      "loc": "Seafront",
+      "st": "uc",
+      "note": "Under construction · possession Dec 2028",
+      "img": "cons"
+    }
+  ]
 }

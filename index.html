@@ -162,6 +162,78 @@ dialog::backdrop{background:rgba(4,5,6,.8)}
 #v-res.on~.credit,#v-ph.on~.credit{display:none}
 @media(max-width:820px){.credit{display:none}}
 @media(max-width:820px){#edit{left:auto;right:16px;bottom:64px;min-height:40px;padding:0 14px;font-size:14px}}
+/* project tab */
+#v-proj{background:#0b0d0e}
+.projbg{position:absolute;inset:0;background:url(img/ext.webp) center/cover;filter:blur(18px) brightness(.35);transform:scale(1.1)}
+.proj{position:absolute;inset:0;overflow-y:auto;padding:112px max(3vw,16px) 40px}
+.pw{max-width:1120px;margin:0 auto;display:grid;gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,28px)}
+.card h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:6px}
+.card .sub{color:var(--mut);font-size:15px;margin-bottom:18px}
+.prog{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:start}
+.pct b{font:400 64px/1 var(--serif);display:block}
+.pct span{font-size:14px;color:var(--mut)}
+.pbar{height:10px;border-radius:10px;background:rgba(243,239,231,.12);overflow:hidden;margin:12px 0 4px}
+.pbar i{display:block;height:100%;background:var(--acc)}
+.ms{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.ms li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;font-size:15px}
+.ms li i{width:14px;height:14px;border-radius:50%;margin-top:4px;border:2px solid var(--mut)}
+.ms li.done i{background:var(--ok);border-color:var(--ok)}
+.ms li.now i{border-color:var(--acc);background:radial-gradient(var(--acc) 40%,transparent 45%)}
+.ms li small{display:block;color:var(--mut);font-size:13px}
+.cphoto{border-radius:12px;overflow:hidden;position:relative}
+.cphoto img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.cphoto span{position:absolute;left:10px;bottom:10px;background:var(--panel);font-size:13px;padding:4px 10px;border-radius:999px}
+.slabs{display:flex;flex-direction:column-reverse;gap:2px;width:64px}
+.slabs i{height:7px;border-radius:2px;background:rgba(243,239,231,.14)}
+.slabs i.on{background:var(--acc)}
+.slabs i.pod{height:12px;background:#8d8577}
+.specs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.spec{border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.spec b{display:block;font-weight:600;margin-bottom:6px}
+.spec ul{margin:0;padding-left:18px;color:var(--mut);font-size:14px;display:grid;gap:4px}
+.projs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.pj{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.pj img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.pj div{padding:12px 14px 14px}
+.pj b{font-weight:600}
+.pj p{font-size:14px;color:var(--mut)}
+.pj .tag{display:inline-block;margin-top:8px;font-size:13px;padding:3px 10px;border-radius:999px;background:rgba(127,214,164,.15);color:var(--ok)}
+.pj .tag.uc{background:rgba(233,199,154,.15);color:var(--acc)}
+.legal{font-size:13px;color:var(--mut);line-height:1.6}
+.legal a{color:var(--ink)}
+@media(max-width:900px){.prog{grid-template-columns:auto minmax(0,1fr)}.cphoto{grid-column:1/-1}}
+@media(max-width:820px){.proj{padding-top:124px}}
+@media(max-width:600px){.prog{grid-template-columns:minmax(0,1fr)}}
+/* plan and floor view */
+.unit .acts{flex-wrap:wrap}
+.unit .acts .btn.ghost{flex:1 1 40%}
+.unit .acts .btn.acc{flex:1 1 100%}
+#planDlg,#viewDlg{width:min(1100px,calc(100% - 24px))}
+.pl{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
+.pl svg{width:100%;height:auto;display:block;background:#f1ece2;border-radius:12px}
+.pl svg .rm rect{fill:#fbf8f2;stroke:#2a2622;stroke-width:.35}
+.pl svg .rm.out rect{fill:#e3ebe4;stroke-dasharray:1 .7}
+.pl svg .rm.go{cursor:pointer}
+.pl svg .rm.go:hover rect,.pl svg .rm.hl rect{fill:#f3dfc0}
+.pl svg text{fill:#2a2622;font-family:"Inter Tight",sans-serif;text-anchor:middle}
+.pl svg .dim{fill:#6c655c}
+.pt{width:100%;border-collapse:collapse;font-size:14px}
+.pt td{padding:8px 4px;border-bottom:1px solid var(--line)}
+.pt td:nth-child(2),.pt td:nth-child(3){text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pt tr.go{cursor:pointer}
+.pt tr.go:hover td,.pt tr.hl td{background:rgba(243,239,231,.06)}
+.pt tr.tot td{font-weight:600;border-bottom:0}
+.pt .o td{color:var(--mut)}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+.vimg{position:relative;border-radius:14px;overflow:hidden;background:#000}
+.vimg img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.vimg .tagS{position:absolute;left:12px;top:12px;background:var(--panel);font-size:13px;padding:5px 12px;border-radius:999px}
+.vctl{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:14px}
+.vctl input{flex:1;min-width:180px;accent-color:var(--acc);min-height:32px}
+.vctl b{font:400 28px var(--serif)}
+@media(max-width:800px){.pl{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.tabs button{padding:0 10px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){.view,.fcard,.rcard,.spot{transition:none}.spot.has::after{animation:none}}
 </style>
 </head>
@@ -173,6 +245,7 @@ dialog::backdrop{background:rgba(4,5,6,.8)}
       <button role="tab" type="button" data-tab="res" aria-selected="true">Residences</button>
       <button role="tab" type="button" data-tab="ph" aria-selected="false">Penthouse</button>
       <button role="tab" type="button" data-tab="arr" aria-selected="false">Arrival</button>
+      <button role="tab" type="button" data-tab="proj" aria-selected="false">Project</button>
     </div>
     <button class="btn" id="bookBtn" type="button">Book a viewing</button>
   </header>
@@ -198,6 +271,16 @@ dialog::backdrop{background:rgba(4,5,6,.8)}
     <p class="hint">Point at a number to see the room</p>
   </section>
 
+  <section class="view" id="v-proj" aria-label="Project">
+    <div class="projbg"></div>
+    <div class="proj"><div class="pw">
+      <div class="card"><h2>Construction progress</h2><p class="sub" id="pgUpd"></p><div class="prog" id="prog"></div></div>
+      <div class="card"><h2>Specifications</h2><p class="sub">What goes into every home. Brands named are “or equivalent”, as in the agreement for sale.</p><div class="specs" id="specs"></div></div>
+      <div class="card"><h2 id="devH">About the developer</h2><p class="sub" id="devP"></p><div class="projs" id="projs"></div></div>
+      <div class="card legal" id="legal"></div>
+    </div></div>
+  </section>
+
   <section class="view" id="v-arr" aria-label="Arrival">
     <div class="scroller"><div class="stage" id="arrStage" data-ar="1.7778"><img id="arrImg" src="img/arrival.webp" alt="Arrival court"></div></div>
     <div class="thumbs" id="thumbs"><h2 id="arrTitle">Arrival court</h2></div>
@@ -212,6 +295,21 @@ dialog::backdrop{background:rgba(4,5,6,.8)}
   <div class="vw">
     <div class="pano" id="pano"><canvas id="panoCv" aria-label="360 degree room view. Drag to look around, scroll or pinch to zoom."></canvas><img id="panoFlat" alt="" hidden><p class="pload" id="panoLoad" role="status">Loading 360° view</p><div class="compass"><i id="needle"></i><span><small>Facing</small><b id="hdg">0°</b></span></div><button class="vclose" type="button" id="vClose" aria-label="Close">×</button><button class="vnav p" type="button" id="vPrev" aria-label="Previous room">‹</button><button class="vnav n" type="button" id="vNext" aria-label="Next room">›</button><p class="drag">360° · drag to look around, pinch or scroll to zoom</p></div>
     <div class="vfoot"><div><h3 id="vTitle"></h3><p id="vSub"></p></div><button class="btn acc" type="button" id="vBook">Book a viewing</button></div>
+  </div>
+</dialog>
+
+<dialog id="planDlg" aria-label="Floor plan">
+  <div class="sheet" style="width:100%">
+    <div style="display:flex;justify-content:space-between;gap:12px;align-items:start"><div><h3 id="plT">Floor plan</h3><p class="lead" id="plS" style="margin-bottom:12px"></p></div><button class="vclose" type="button" data-close aria-label="Close" style="position:static;flex:none">×</button></div>
+    <div class="pl"><div id="plSvg"></div><div><table class="pt" id="plTab"></table><p class="note" id="plN"></p></div></div>
+  </div>
+</dialog>
+
+<dialog id="viewDlg" aria-label="View from the floor">
+  <div class="sheet" style="width:100%">
+    <div style="display:flex;justify-content:space-between;gap:12px;align-items:start"><div><h3>View from the living room</h3><p class="lead" style="margin-bottom:12px">Slide through the floors to see how the view changes with height.</p></div><button class="vclose" type="button" data-close aria-label="Close" style="position:static;flex:none">×</button></div>
+    <div class="vimg"><img id="vfImg" src="img/v_high.webp" alt=""><span class="tagS">Sample image. On a live project: drone photos at each height</span></div>
+    <div class="vctl"><b id="vfF">Floor 18</b><input type="range" id="vfR" min="6" max="30" step="1" aria-label="Floor"><span id="vfS" class="note" style="margin:0"></span></div>
   </div>
 </dialog>
 
@@ -237,6 +335,7 @@ dialog::backdrop{background:rgba(4,5,6,.8)}
     <div class="fld"><label for="cName">Project name</label><input id="cName" data-k="name"></div>
     <div class="two"><div class="fld"><label for="cLoc">Location</label><input id="cLoc" data-k="loc"></div><div class="fld"><label for="cBrand">Developer or broker</label><input id="cBrand" data-k="brand"></div></div>
     <div class="two"><div class="fld"><label for="cBase">Floor 6 price (crore)</label><input id="cBase" data-k="base" type="number" step="0.1" min="0.5" inputmode="decimal"></div><div class="fld"><label for="cPh">Penthouse price (crore)</label><input id="cPh" data-k="ph" type="number" step="0.5" min="1" inputmode="decimal"></div></div>
+    <div class="fld"><label for="cRera">MahaRERA registration number</label><input id="cRera" data-k="rera" placeholder="Leave empty until registered"></div>
     <div class="fld"><label for="cWa">Sales WhatsApp number, with country code</label><input id="cWa" data-k="wa" inputmode="tel" placeholder="Leave empty to keep enquiries in demo mode"></div>
     <h4 class="invh">Availability</h4>
     <div class="inv" id="inv"></div>
@@ -253,12 +352,57 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const FINE = matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-const DEF = {name:'Saanjh Residences', loc:'Seafront, Mumbai', brand:'Your Brand', base:8.9, ph:38, wa:'', status:{}, present:false};
-const SHARED = ['name', 'loc', 'brand', 'base', 'ph', 'wa', 'status'];
+const DEF = {name:'Saanjh Residences', loc:'Seafront, Mumbai', brand:'Your Brand', base:8.9, ph:38, wa:'', rera:'', status:{}, present:false,
+  progress:{updated:'15 Dec 2026', pct:58, slabs:18, total:30, photo:'cons', milestones:[
+    ['Excavation and piling', 'done', 'Completed Mar 2025'],
+    ['Basements and podium slabs', 'done', 'Completed Nov 2025'],
+    ['Tower slabs', 'now', '18 of 30 floors cast'],
+    ['Facade and glazing', 'now', 'Up to floor 9'],
+    ['Internal finishing', 'next', 'From Jun 2027'],
+    ['Occupancy certificate', 'next', 'Dec 2028, as per RERA']]},
+  specs:[
+    ['Structure', ['Earthquake-resistant RCC frame, designed for seismic zone III', 'Fe 550D TMT steel (Tata Tiscon or equivalent)', 'OPC 53-grade cement (UltraTech or equivalent)', 'AAC block masonry with gypsum finish']],
+    ['Flooring', ['Imported marble in living and dining', 'Engineered wood in bedrooms', 'Anti-skid vitrified tiles in bathrooms and deck']],
+    ['Plumbing and bathrooms', ['Concealed CPVC water lines (Astral or equivalent)', 'Sanitaryware by Kohler or equivalent', 'Hot and cold mixers, rain shower in master bath']],
+    ['Electrical', ['Fire-retardant copper wiring (Polycab or equivalent)', 'Modular switches, video door phone', 'Power back-up for lifts, common areas and selected points in each home']],
+    ['Doors and windows', ['Aluminium sliding windows with double glazing', 'Engineered timber main door with digital lock', 'Laminated flush doors inside']],
+    ['Kitchen', ['Quartz platform with stainless steel sink', 'Provision for water purifier, chimney and hob', 'Utility area with washing machine point']],
+    ['Safety', ['Sprinklers and smoke detectors in every home', 'CCTV in common areas, three-tier security', 'Four high-speed lifts including a stretcher lift']]],
+  projects:[
+    {t:'Aster Court', loc:'Chembur', st:'done', note:'Completed 2021 · 112 homes · OC received', img:'proj1'},
+    {t:'Palm Grove Towers', loc:'Ghatkopar', st:'done', note:'Completed 2024 · 368 homes · OC received', img:'proj2'},
+    {t:'this project', loc:'Seafront', st:'uc', note:'Under construction · possession Dec 2028', img:'cons'}]
+};
+const SHARED = ['name', 'loc', 'brand', 'base', 'ph', 'wa', 'status', 'rera', 'progress', 'specs', 'projects'];
 let cfg = {...DEF};
 try { cfg = {...DEF, ...JSON.parse(localStorage.getItem('saanjh.v1') || '{}')}; } catch (e) {}
 const save = () => { try { localStorage.setItem('saanjh.v1', JSON.stringify(cfg)); } catch (e) {} };
 const cr = n => '₹' + (Math.round(n * 100) / 100).toFixed(2).replace(/\.?0+$/, '') + ' Cr';
+
+/* Floor plans: room boxes in plan units, scaled by S to feet. Rooms with r open that room's 360° view */
+const S = 1.2;
+const PLANS = {
+  res:{title:'Sea residence · 3 BHK and study', rooms:[
+    {t:'Kitchen', x:0, y:0, w:14, h:13, r:2}, {t:'Dining', x:14, y:0, w:18, h:13, r:2}, {t:'Foyer', x:32, y:0, w:8, h:12},
+    {t:'Study', x:40, y:0, w:14, h:12, r:4}, {t:'Powder and store', x:54, y:0, w:10, h:12}, {t:'Living', x:40, y:12, w:24, h:20, r:0},
+    {t:'Bedroom 2', x:0, y:13, w:15, h:12, r:3}, {t:'Passage', x:15, y:13, w:25, h:5}, {t:'Bath 2', x:0, y:25, w:9, h:7}, {t:'Utility', x:9, y:25, w:6, h:7},
+    {t:'Master suite', x:15, y:18, w:16, h:14, r:1}, {t:'Master bath', x:31, y:18, w:9, h:14},
+    {t:'Wraparound deck', x:15, y:32, w:55, h:6, out:1, r:5}, {t:'', x:64, y:0, w:6, h:32, out:1, r:5}]},
+  ph:{title:'The Crown · level 30 of the duplex', rooms:[
+    {t:'Chef’s kitchen', x:0, y:0, w:20, h:13, r:3}, {t:'Dining', x:20, y:0, w:18, h:13, r:3}, {t:'Grand salon', x:38, y:0, w:34, h:22, r:0},
+    {t:'Master suite', x:0, y:13, w:20, h:16, r:2}, {t:'Stair and lift', x:20, y:13, w:10, h:9}, {t:'Powder', x:30, y:13, w:8, h:9},
+    {t:'Media lounge', x:20, y:22, w:18, h:14}, {t:'Dressing', x:0, y:29, w:10, h:7}, {t:'Master bath', x:10, y:29, w:10, h:7},
+    {t:'Pool terrace', x:38, y:22, w:34, h:22, out:1, r:1}, {t:'Jacuzzi deck', x:0, y:36, w:38, h:8, out:1, r:4}]}
+};
+const ft = v => { const t = Math.round(v * S * 12); return Math.floor(t / 12) + '′' + (t % 12) + '″'; };
+const sqft = r => Math.round(r.w * r.h * S * S);
+const carpet = k => Math.round(PLANS[k].rooms.filter(r => !r.out).reduce((a, r) => a + sqft(r), 0) / 10) * 10;
+const outA = k => Math.round(PLANS[k].rooms.filter(r => r.out).reduce((a, r) => a + sqft(r), 0) / 10) * 10;
+const outOf = (k, i) => { const rs = PLANS[k].rooms; let a = sqft(rs[i]); for (let j = i + 1; j < rs.length && rs[j].out && !rs[j].t; j++) a += sqft(rs[j]); return Math.round(a / 10) * 10; };
+const ord = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+const n0 = n => n.toLocaleString('en-IN');
+const RES_AREA = n0(carpet('res')) + ' sq ft';
+const dimOf = (k, t) => { const r = PLANS[k].rooms.find(x => x.t === t); return r ? ft(r.w) + ' × ' + ft(r.h) : ''; };
 
 /* Floors on the tower image: 25 bands from floor 30 at the top to floor 6 above the podium */
 const TOP = 4.2, BAND = 2.9, X0 = 43.6, X1 = 60.4;
@@ -268,17 +412,17 @@ const stOf = f => { const v = cfg.status && cfg.status[f]; return ST[v] ? v : SO
 function floor(f) {
   if (f >= 29) return {f, kind:'ph', label:'PH', name:'The Crown', type:'Duplex penthouse', area:'6,400 sq ft', h:Math.round(f * 3.4), view:'Sea, skyline and sunset', price:cfg.ph, st:stOf(29)};
   if (f === 28) return {f, kind:'amen', label:'28', name:'Sky lounge', type:'Residents only', view:'Sunset deck and library'};
-  return {f, kind:'res', label:f + 'A', name:'Sea residence', type:'3 BHK and study', area:'2,850 sq ft', h:Math.round(f * 3.4), view:f >= 18 ? 'Sea and skyline view' : 'Sea view', price:cfg.base + (f - 6) * 0.12, st:stOf(f)};
+  return {f, kind:'res', label:f + 'A', name:'Sea residence', type:'3 BHK and study', area:RES_AREA, h:Math.round(f * 3.4), view:f >= 18 ? 'Sea and skyline view' : 'Sea view', price:cfg.base + (f - 6) * 0.12, st:stOf(f)};
 }
 const FLOORS = Array.from({length:25}, (_, i) => 30 - i);
 let curFloor = 18, cur = 'tower';
 
 const ROOMS = {
   res:[
-    {n:'01', t:'Living room', s:'Sea-facing, 24′ × 18′', x:73, y:45, img:'living', pano:'p_living', hd:255},
+    {n:'01', t:'Living room', s:'Sea-facing, ' + dimOf('res', 'Living'), x:73, y:45, img:'living', pano:'p_living', hd:255},
     {n:'02', t:'Master suite', s:'Walk-in wardrobe and stone bath', x:46, y:53, img:'master', pano:'p_master', hd:210},
     {n:'03', t:'Kitchen and dining', s:'Island kitchen, table for eight', x:25, y:20, img:'kitchen', pano:'p_kitchen', hd:300},
-    {n:'04', t:'Bedroom 2', s:'15′ × 12′, with its own bath', x:13, y:55, img:'t_bed2', pano:'p_bed2', hd:180},
+    {n:'04', t:'Bedroom 2', s:dimOf('res', 'Bedroom 2') + ', with its own bath', x:13, y:55, img:'t_bed2', pano:'p_bed2', hd:180},
     {n:'05', t:'Study', s:'Work room facing the sea', x:69, y:15, img:'t_study', pano:'p_study', hd:270},
     {n:'06', t:'Wraparound deck', s:'42 m of sea frontage', x:57, y:86, img:'t_deck', pano:'p_deck', hd:250}
   ],
@@ -405,8 +549,8 @@ $('#app').addEventListener('click', e => {
 /* Unit panels */
 function renderUnit() {
   const d = floor(curFloor), p = floor(29);
-  $('#unitRes').innerHTML = `<h2>Residence ${esc(d.label)}</h2><p>${esc(d.type)} · ${esc(d.view)}</p><div class="row"><span><b>${esc(d.area)}</b> carpet</span><span><b>${d.h} m</b> up</span><span><i class="dot ${d.st}"></i>${ST[d.st]}</span></div><div class="row"><span>From <b>${esc(cr(d.price))}</b></span></div><div class="acts"><button class="btn acc" type="button" data-book="${esc(d.label)}">Book a viewing</button></div>`;
-  $('#unitPh').innerHTML = `<h2>${esc(p.name)}</h2><p>${esc(p.type)} on floors 29 and 30 · ${esc(p.view)}</p><div class="row"><span><b>${esc(p.area)}</b> carpet</span><span><b>${p.h} m</b> up</span><span><i class="dot"></i>Available</span></div><div class="row"><span>From <b>${esc(cr(p.price))}</b></span></div><div class="acts"><button class="btn acc" type="button" data-book="Penthouse">Book a viewing</button></div>`;
+  $('#unitRes').innerHTML = `<h2>Residence ${esc(d.label)}</h2><p>${esc(d.type)} · ${esc(d.view)}</p><div class="row"><span><b>${esc(d.area)}</b> carpet</span><span><b>${d.h} m</b> up</span><span><i class="dot ${d.st}"></i>${ST[d.st]}</span></div><div class="row"><span>From <b>${esc(cr(d.price))}</b></span></div><div class="acts"><button class="btn ghost" type="button" data-plan="res">Floor plan</button><button class="btn ghost" type="button" data-vf="${d.f}">View from ${ord(d.f)}</button><button class="btn acc" type="button" data-book="${esc(d.label)}">Book a viewing</button></div>`;
+  $('#unitPh').innerHTML = `<h2>${esc(p.name)}</h2><p>${esc(p.type)} on floors 29 and 30 · ${esc(p.view)}</p><div class="row"><span><b>${esc(p.area)}</b> carpet</span><span><b>${p.h} m</b> up</span><span><i class="dot"></i>Available</span></div><div class="row"><span>From <b>${esc(cr(p.price))}</b></span></div><div class="acts"><button class="btn ghost" type="button" data-plan="ph">Floor plan</button><button class="btn ghost" type="button" data-vf="30">View from 30th</button><button class="btn acc" type="button" data-book="Penthouse">Book a viewing</button></div>`;
   $('#floorSel').innerHTML = FLOORS.filter(f => f <= 27).map(f => { const x = floor(f); return `<option value="${f}"${f === curFloor ? ' selected' : ''}>${x.label} · ${ST[x.st]}</option>`; }).join('');
 }
 $('#floorSel').addEventListener('change', e => { curFloor = +e.target.value; renderUnit(); });
@@ -434,8 +578,8 @@ $('#thumbs').addEventListener('click', e => {
 });
 
 /* Views and tabs */
-const TABS = {tower:'res', res:'res', ph:'ph', arr:'arr'};
-const HASH = {tower:'tower', res:'residence', ph:'penthouse', arr:'arrival'};
+const TABS = {tower:'res', res:'res', ph:'ph', arr:'arr', proj:'proj'};
+const HASH = {tower:'tower', res:'residence', ph:'penthouse', arr:'arrival', proj:'project'};
 function show(v) {
   cur = v; hideRoom(); clearFloor();
   views.forEach(x => x.classList.toggle('on', x.id === 'v-' + v));
@@ -443,12 +587,12 @@ function show(v) {
   const el = $('#v-' + v), st = el.querySelector('.stage');
   fit(el);
   if (v === 'tower') { const t = $('#v-tower .stage'); if (t.getAnimations) t.getAnimations().forEach(a => a.cancel()); $('#tHint').style.visibility = ''; }
-  else if (!RM && st.animate) st.animate([{transform:'scale(1.08)', opacity:.2}, {transform:'scale(1)', opacity:1}], {duration:800, easing:'cubic-bezier(.2,.7,.2,1)'});
+  else if (!RM && st && st.animate) st.animate([{transform:'scale(1.08)', opacity:.2}, {transform:'scale(1)', opacity:1}], {duration:800, easing:'cubic-bezier(.2,.7,.2,1)'});
   if (location.hash.slice(1) !== HASH[v]) history.replaceState(null, '', '#' + HASH[v]);
   applyCfg();
 }
 $('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const t = b.dataset.tab; show(t === 'res' ? (cur === 'res' ? 'res' : 'tower') : t); });
-$('.tabs').addEventListener('keydown', e => { if (!/Arrow(Left|Right)/.test(e.key)) return; const bs = $$('.tabs button'), i = bs.findIndex(b => b.getAttribute('aria-selected') === 'true'); const n = bs[(i + (e.key === 'ArrowRight' ? 1 : 2)) % 3]; n.click(); n.focus(); });
+$('.tabs').addEventListener('keydown', e => { if (!/Arrow(Left|Right)/.test(e.key)) return; const bs = $$('.tabs button'), i = bs.findIndex(b => b.getAttribute('aria-selected') === 'true'); const n = bs[(i + (e.key === 'ArrowRight' ? 1 : bs.length - 1)) % bs.length]; n.click(); n.focus(); });
 $$('[data-go]').forEach(b => b.addEventListener('click', () => show(b.dataset.go)));
 const fromHash = () => Object.keys(HASH).find(x => HASH[x] === location.hash.slice(1)) || null;
 addEventListener('hashchange', () => { const k = fromHash(); if (k && k !== cur) show(k); });
@@ -621,7 +765,7 @@ function applyCfg() {
   document.title = cfg.name;
   $('#edit').style.display = cfg.present || cur !== 'tower' || (mode !== 'local' && mode !== 'shared') ? 'none' : 'inline-flex';
 }
-function rerender() { applyCfg(); renderUnit(); if (selF !== null) { const b = $(`.fl[data-f="${selF}"]`); if (b && fcard.classList.contains('on')) showFloor(b); } }
+function rerender() { applyCfg(); renderUnit(); renderProject(); if (selF !== null) { const b = $(`.fl[data-f="${selF}"]`); if (b && fcard.classList.contains('on')) showFloor(b); } }
 const fillCust = () => {
   $$('#cForm [data-k]').forEach(i => { i.value = cfg[i.dataset.k] ?? ''; });
   $('#cPresent').checked = !!cfg.present;
@@ -658,6 +802,7 @@ if (mode === 'local') {
     let local = {};
     try { local = EDIT_URL ? JSON.parse(localStorage.getItem('saanjh.v1') || '{}') : {}; } catch (e) {}
     SHARED.forEach(k => { const v = k in local ? local[k] : d[k]; if (v !== undefined) cfg[k] = k === 'status' ? {...v} : v; });
+    renderProject();
     rerender();
   }).catch(() => {});
 }
@@ -690,10 +835,77 @@ $('#idBtn').addEventListener('click', () => {
 });
 
 /* Preload the other views */
-addEventListener('load', () => ['cut', 'night', 'ph', 'living', 'master', 'kitchen', 'salon', 'terrace', 'arrival', 'lobby', 'garden', 't_bed2', 't_study', 't_deck', 't_phmaster', 't_phkitchen', 't_jacuzzi'].forEach(n => { const i = new Image(); i.src = `img/${n}.webp`; }));
+addEventListener('load', () => ['v_high', 'v_mid', 'v_low', 'cons', 'proj1', 'proj2', 'cut', 'night', 'ph', 'living', 'master', 'kitchen', 'salon', 'terrace', 'arrival', 'lobby', 'garden', 't_bed2', 't_study', 't_deck', 't_phmaster', 't_phkitchen', 't_jacuzzi'].forEach(n => { const i = new Image(); i.src = `img/${n}.webp`; }));
 
+
+/* Floor plan dialog */
+const planDlg = $('#planDlg');
+function openPlan(k) {
+  const P = PLANS[k], rs = P.rooms, W = Math.max(...rs.map(r => r.x + r.w)) * S, H = Math.max(...rs.map(r => r.y + r.h)) * S, pad = 4;
+  const g = rs.map((r, i) => {
+    const x = r.x * S, y = r.y * S, w = r.w * S, h = r.h * S, cx = x + w / 2, cy = y + h / 2;
+    const fs = Math.min(1.9, w / Math.max(4, r.t.length * .62), h / 3.4), ds = fs * .72;
+    const big = h > 5;
+    const lab = r.t ? `<text x="${cx}" y="${(big ? cy - ds * .4 : cy + fs * .35).toFixed(2)}" font-size="${fs.toFixed(2)}" font-weight="600">${esc(r.t)}</text>` + (big ? `<text class="dim" x="${cx}" y="${(cy + ds * 1.1).toFixed(2)}" font-size="${ds.toFixed(2)}">${esc(r.out ? n0(outOf(k, i)) + ' sq ft' : ft(r.w) + ' × ' + ft(r.h))}</text>` : '') : '';
+    return `<g class="rm${r.out ? ' out' : ''}${r.r !== undefined ? ' go' : ''}" data-i="${i}"><rect x="${x}" y="${y}" width="${w}" height="${h}"/>${lab}</g>`;
+  }).join('');
+  const scale = `<g transform="translate(0,${H + 2.4})"><rect x="0" y="0" width="${10 * S}" height=".5" fill="#2a2622"/><text x="${5 * S}" y="2.4" font-size="1.4" class="dim">${ft(10)}</text></g>`;
+  const north = `<g transform="translate(${W - 2},${H + 2.6})"><path d="M0 -1.8 L1 .8 L0 .2 L-1 .8Z" fill="#2a2622"/><text x="0" y="2.6" font-size="1.4" class="dim">N</text></g>`;
+  $('#plSvg').innerHTML = `<svg viewBox="${-pad} ${-pad} ${W + pad * 2} ${H + pad * 2 + 4}" role="img" aria-label="${esc(P.title)} floor plan">${g}${scale}${north}</svg>`;
+  const rows = rs.map((r, i) => r.t ? `<tr class="${r.r !== undefined ? 'go' : ''}${r.out ? ' o' : ''}" data-i="${i}"><td>${esc(r.t)}${r.r !== undefined ? ' <span class="note" style="margin:0">· 360°</span>' : ''}</td><td>${r.out ? '' : ft(r.w) + ' × ' + ft(r.h)}</td><td>${n0(r.out ? outOf(k, i) : sqft(r))} sq ft</td></tr>` : '').join('');
+  $('#plTab').innerHTML = rows + `<tr class="tot"><td>Total carpet area</td><td></td><td>${n0(carpet(k))} sq ft</td></tr>`;
+  $('#plT').textContent = P.title;
+  $('#plS').textContent = (k === 'res' ? 'Same layout on floors 6 to 27.' : 'Level 29 holds three bedrooms and a family room; plan shared on request.') + ' Tap a room marked 360° to step inside.';
+  $('#plN').textContent = 'Deck and terrace areas are outside the carpet area, as RERA defines it. Sizes are internal, wall to wall. Sample plan for this demo; a live project uses the approved plan.';
+  planDlg.dataset.k = k;
+  if (!planDlg.open) planDlg.showModal();
+}
+planDlg.addEventListener('click', e => {
+  const el = e.target.closest('[data-i]'); if (!el) return;
+  const r = PLANS[planDlg.dataset.k].rooms[+el.dataset.i]; if (r.r === undefined) return;
+  planDlg.close(); openViewer(planDlg.dataset.k, r.r);
+});
+planDlg.addEventListener('pointerover', e => {
+  const el = e.target.closest('[data-i]');
+  planDlg.querySelectorAll('.hl').forEach(x => x.classList.remove('hl'));
+  if (el) planDlg.querySelectorAll(`[data-i="${el.dataset.i}"]`).forEach(x => x.classList.add('hl'));
+});
+
+/* View from the floor: three height bands of sample views */
+const viewDlg = $('#viewDlg');
+const VB = [{to:12, img:'v_low', s:'Palm tops and the promenade in view; the sea between neighbouring buildings'}, {to:20, img:'v_mid', s:'Clear sea view above most neighbours'}, {to:99, img:'v_high', s:'Open sea and skyline, nothing in front'}];
+function vf(f) {
+  if (f === 28) f = 29;
+  const b = VB.find(x => f <= x.to), img = $('#vfImg'), src = `img/${b.img}.webp`;
+  $('#vfF').textContent = f >= 29 ? 'Penthouse' : 'Floor ' + f;
+  $('#vfR').value = f;
+  $('#vfS').textContent = `About ${Math.round(f * 3.4)} m up · ${b.s}`;
+  if (!img.src.endsWith(src)) { img.src = src; if (!RM && img.animate) img.animate([{opacity:.3}, {opacity:1}], {duration:350}); }
+}
+$('#vfR').addEventListener('input', e => vf(+e.target.value));
+$('#app').addEventListener('click', e => {
+  const p = e.target.closest('[data-plan]'); if (p) openPlan(p.dataset.plan);
+  const v = e.target.closest('[data-vf]'); if (v) { vf(+v.dataset.vf); viewDlg.showModal(); }
+});
+
+/* Project tab: construction progress, specifications, developer track record */
+function renderProject() {
+  const P = cfg.progress || DEF.progress;
+  $('#pgUpd').textContent = 'Updated ' + (P.updated || '') + ' · the site team updates this every month';
+  const sl = Array.from({length:+P.total || 30}, (_, i) => `<i class="${i < (+P.slabs || 0) ? 'on' : ''}"></i>`).join('');
+  $('#prog').innerHTML = `<div style="display:flex;gap:18px;align-items:flex-end"><div class="slabs" role="img" aria-label="${+P.slabs} of ${+P.total} slabs cast"><i class="pod"></i>${sl}</div><div class="pct"><b>${+P.pct || 0}%</b><span>complete</span><div class="pbar" style="width:120px"><i style="width:${Math.min(100, +P.pct || 0)}%"></i></div><span>${+P.slabs} of ${+P.total} slabs</span></div></div>`
+    + `<ul class="ms">${(P.milestones || []).map(m => `<li class="${esc(m[1])}"><i></i><span>${esc(m[0])}<small>${esc(m[2])}</small></span></li>`).join('')}</ul>`
+    + `<div class="cphoto"><img src="img/${esc(P.photo || 'cons')}.webp" alt="Construction site"><span>Site photo · ${esc(P.updated || '')}</span></div>`;
+  $('#specs').innerHTML = (cfg.specs || DEF.specs).map(c => `<div class="spec"><b>${esc(c[0])}</b><ul>${c[1].map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
+  $('#devH').textContent = 'About ' + cfg.brand;
+  $('#devP').textContent = 'Homes delivered and under way. Each completed project has its occupancy certificate.';
+  $('#projs').innerHTML = (cfg.projects || DEF.projects).map(x => `<div class="pj"><img src="img/${esc(x.img)}.webp" alt=""><div><b>${esc(x.t === 'this project' ? cfg.name : x.t)}</b><p>${esc(x.loc)}</p><p>${esc(x.note)}</p><span class="tag${x.st === 'uc' ? ' uc' : ''}">${x.st === 'uc' ? 'Under construction' : 'Completed'}</span></div></div>`).join('');
+  const rera = String(cfg.rera || '').trim();
+  $('#legal').innerHTML = (rera ? `MahaRERA registration no. <b>${esc(rera)}</b>, available on <a href="https://maharera.maharashtra.gov.in">maharera.maharashtra.gov.in</a>. ` : 'The MahaRERA registration number appears here once the project is registered. ')
+    + 'Sample project for demonstration: names, prices, plans, specifications, progress and images are placeholders, and the images are AI-generated. On a live project every figure comes from the developer and the approved plans.';
+}
 if (!FINE) $$('[data-touch]').forEach(e => { e.textContent = e.dataset.touch; });
-renderUnit(); tod();
+renderUnit(); tod(); renderProject();
 show(fromHash() || 'tower');
 }
 </script>
