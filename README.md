@@ -25,3 +25,22 @@ You can also open the page with `?edit` at the end of the address, change things
 ## Links to a view
 
 Add `#tower`, `#residence`, `#penthouse`, `#arrival` or `#project` to the address.
+
+## Buyer insights (analytics and leads in a Google Sheet)
+
+The site can record what visitors do (floors opened, rooms viewed in 360°, plans, view-by-floor and drone views, booking requests) and every enquiry, in a Google Sheet you own. `dashboard.html` turns that into charts. Until you connect a sheet, the dashboard shows clearly marked sample data.
+
+1. Create a new, empty Google Sheet in the Google account that should own the data.
+2. In the sheet, open **Extensions → Apps Script**, delete what is there, and paste all of `analytics/apps-script.gs`.
+3. Change `KEY` at the top to a secret of your own. Do not put your real key in this repository.
+4. **Deploy → New deployment → Web app**, with **Execute as: Me** and **Who has access: Anyone**. Approve the permission prompt.
+5. Copy the web app URL (it starts with `https://script.google.com/macros/s/`) into `"analytics"` in `config.json` and commit.
+6. Open `https://<your-site>/dashboard.html`, type your key and press **Connect**.
+
+Visits made with `?edit` in the address are never counted. To stop counting your own phone or laptop, open **Edit details** and tick "Don't count my visits from this device".
+
+Enquiries land in the sheet's **Leads** tab with name, mobile, unit and preferred day. Anyone with edit access to that sheet can see them, so share it carefully. Under India's DPDP Act you are responsible for using these details only to follow up on the enquiry.
+
+## Drone views
+
+Each residence card has **View from …**; in that window, **Drone 360° at this height** opens an aerial 360° at about 30, 61 or 95 metres. In this demo they are AI-made samples. On a live project they are drone shots taken on site at each height, which near airports needs DGCA permission through Digital Sky.

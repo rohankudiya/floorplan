@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buyer insights</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0d0e;--card:#151819;--ink:#f3efe7;--mut:rgba(243,239,231,.68);--line:rgba(243,239,231,.14);--grid:rgba(243,239,231,.08);--bar:#d28e05;--acc:#e9c79a;--serif:"Instrument Serif",Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Inter Tight",system-ui,sans-serif}
+h1,h2{font-family:var(--serif);font-weight:400;line-height:1.05;margin:0}
+p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:24px max(3vw,16px) 48px}
+header{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:end;justify-content:space-between;margin-bottom:18px}
+header h1{font-size:clamp(34px,4.6vw,52px)}
+header p{color:var(--mut)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
+.seg button{min-height:38px;padding:0 14px;border-radius:999px;border:0;background:none;color:var(--mut);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:#111}
+.key{display:flex;gap:6px}
+.key input{min-height:44px;width:180px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:16px}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--acc);color:#1d1408;font-weight:600;cursor:pointer}
+.banner{padding:12px 16px;border-radius:14px;border:1px solid var(--line);background:rgba(233,199,154,.08);font-size:15px;margin-bottom:16px}
+.banner b{font-weight:600}
+.lead{font:400 clamp(24px,3vw,34px)/1.2 var(--serif);margin:6px 0 18px;max-width:30ch}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.kpi span{display:block;color:var(--mut);font-size:14px}
+.kpi b{display:block;font:400 40px/1.1 var(--serif);margin-top:4px}
+.kpi small{color:var(--mut);font-size:13px}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi:first-child{grid-column:1/-1}}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px}
+.card.wide{grid-column:1/-1}
+.card h2{font-size:26px;margin-bottom:2px}
+.card .sub{color:var(--mut);font-size:14px;margin-bottom:14px}
+@media(max-width:800px){.grid{grid-template-columns:minmax(0,1fr)}}
+/* columns */
+.cols{position:relative;height:180px;display:flex;align-items:flex-end;gap:2px;border-bottom:1px solid var(--line);padding-top:16px;background:linear-gradient(var(--grid) 1px,transparent 1px) 0 16px/100% 41px}
+.cols i{flex:1;display:flex;justify-content:center;align-items:flex-end;height:100%;cursor:default}
+.cols i u{display:block;width:min(100%,24px);background:var(--bar);border-radius:4px 4px 0 0;min-height:1px}
+.cols i:hover u,.cols i:focus u{background:var(--acc)}
+.cax{display:flex;justify-content:space-between;color:var(--mut);font-size:13px;margin-top:6px}
+.cmax{position:absolute;left:0;top:0;font-size:12px;color:var(--mut)}
+/* bars */
+.bars{display:grid;gap:10px}
+.br{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,2fr) auto;gap:10px;align-items:center;font-size:14px}
+.br .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.br .t small{color:var(--mut)}
+.br .b{height:14px;border-radius:0 4px 4px 0;background:var(--bar);min-width:2px}
+.br .n{font-variant-numeric:tabular-nums;text-align:right;min-width:3ch}
+.br:hover .b{background:var(--acc)}
+.empty{color:var(--mut);font-size:14px}
+@media(max-width:600px){.br{grid-template-columns:minmax(0,1fr) auto;row-gap:4px}.br .t{grid-column:1;grid-row:1;white-space:normal}.br .n{grid-column:2;grid-row:1}.br .b{grid-column:1/-1;grid-row:2}}
+/* table */
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:500;color:var(--mut);padding:8px 6px;border-bottom:1px solid var(--line)}
+td{padding:10px 6px;border-bottom:1px solid var(--line)}
+td a{color:var(--acc)}
+@media(max-width:600px){thead{display:none}tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}td{border:0;padding:2px 0;display:flow-root;padding-left:7.5em}td::before{content:attr(data-l);float:left;width:7em;margin-left:-7.5em;color:var(--mut)}}
+#tip{position:fixed;pointer-events:none;background:#000;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;opacity:0;transition:opacity .1s;z-index:9;white-space:nowrap}
+footer{color:var(--mut);font-size:13px;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><p id="proj">Saanjh Residences</p><h1>Buyer insights</h1></div>
+    <div class="ctl">
+      <div class="seg" id="days" role="group" aria-label="Period"><button type="button" data-d="7">7 days</button><button type="button" data-d="30" aria-pressed="true">30 days</button><button type="button" data-d="90">90 days</button></div>
+      <form class="key" id="keyForm"><input type="password" id="key" placeholder="Dashboard key" autocomplete="off" aria-label="Dashboard key"><button class="btn" type="submit">Connect</button></form>
+    </div>
+  </header>
+  <div class="banner" id="banner" role="status">Loading…</div>
+  <p class="lead" id="lead"></p>
+  <div class="kpis" id="kpis"></div>
+  <div class="grid">
+    <div class="card"><h2>Visitors per day</h2><p class="sub">Unique visits to the explorer</p><div id="cV"></div></div>
+    <div class="card"><h2>Enquiries per day</h2><p class="sub">Booking requests sent from the site</p><div id="cL"></div></div>
+    <div class="card wide"><h2>Buyer journey</h2><p class="sub">How far visitors go, out of everyone who visited</p><div class="bars" id="funnel"></div></div>
+    <div class="card"><h2>Floors with the most interest</h2><p class="sub">Visitors who opened each floor’s card, with its current status</p><div class="bars" id="floors"></div></div>
+    <div class="card"><h2>Heights buyers checked</h2><p class="sub">“View from the floor” requests, grouped by floor band</p><div class="bars" id="heights"></div></div>
+    <div class="card"><h2>Rooms opened in 360°</h2><p class="sub">Visitors who stepped into each room</p><div class="bars" id="rooms"></div></div>
+    <div class="card"><h2>Where visitors came from</h2><p class="sub">Link source, and phone or desktop</p><div class="bars" id="src"></div><div class="bars" id="dev" style="margin-top:16px"></div></div>
+    <div class="card wide"><h2>Recent enquiries</h2><p class="sub">The latest 50 booking requests. Tap a number to reply on WhatsApp.</p><div class="tw"><table><thead><tr><th>When</th><th>Name</th><th>Mobile</th><th>Interested in</th><th>Preferred day</th><th>Source</th></tr></thead><tbody id="leads"></tbody></table></div></div>
+  </div>
+  <footer id="foot"></footer>
+</div>
+<div id="tip" role="tooltip"></div>
+<script>
+{
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const n0 = n => Number(n || 0).toLocaleString('en-IN');
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const nice = k => { const [y, m, d] = k.split('-').map(Number); return d + ' ' + MON[m - 1]; };
+let cfg = {name:'Saanjh Residences', analytics:'', status:{}}, days = 30, key = '';
+try { key = sessionStorage.getItem('saanjh.key') || ''; } catch (e) {}
+
+/* Sample data for the demo, so the page shows what a builder gets before the sheet is connected */
+function demo(nd) {
+  let s = 7; const r = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+  const byDay = {}, today = new Date();
+  let V = 0, L = 0;
+  for (let i = nd - 1; i >= 0; i--) {
+    const d = new Date(today); d.setDate(d.getDate() - i);
+    const wk = [0, 6].includes(d.getDay()) ? 1.5 : 1, v = Math.round((18 + r() * 22) * wk + (nd - i) * .25), l = Math.round(v * (.025 + r() * .04));
+    byDay[ymd(d)] = {v, l}; V += v; L += l;
+  }
+  const f = {}; [22, 18, 21, 25, 19, 15, 23, 11, 26, 14, 20, 8].forEach((x, i) => { f[x] = Math.round(V * (.34 - i * .022)); });
+  return {sample:true, days:nd, visits:V, leads:L, byDay, floors:f, plans:Math.round(V * .31), night:Math.round(V * .22),
+    rooms:{'res: Living room':Math.round(V * .29), 'res: Master suite':Math.round(V * .2), 'ph: Infinity pool terrace':Math.round(V * .17), 'res: Wraparound deck':Math.round(V * .14), 'res: Kitchen and dining':Math.round(V * .11), 'ph: Grand salon':Math.round(V * .1), 'res: Study':Math.round(V * .05)},
+    views:{9:Math.round(V * .05), 12:Math.round(V * .04), 15:Math.round(V * .08), 18:Math.round(V * .12), 22:Math.round(V * .1), 25:Math.round(V * .09), 29:Math.round(V * .04)},
+    drones:{9:Math.round(V * .02), 18:Math.round(V * .05), 28:Math.round(V * .04)},
+    src:{whatsapp:Math.round(V * .52), 'instagram.com':Math.round(V * .21), direct:Math.round(V * .15), 'google.com':Math.round(V * .12)}, dev:{phone:Math.round(V * .71), desktop:Math.round(V * .29)},
+    funnel:[['Visited', V], ['Looked at a floor', Math.round(V * .68)], ['Opened a 360° room', Math.round(V * .41)], ['Opened booking', Math.round(V * .09)], ['Sent an enquiry', L]],
+    recent:[['27 Dec, 7:42 pm', 'Sample buyer A', '5550000001', 'Residence 22A', '2026-12-29', 'whatsapp'], ['27 Dec, 11:05 am', 'Sample buyer B', '5550000002', 'Penthouse', '', 'instagram.com'], ['26 Dec, 9:18 pm', 'Sample buyer C', '5550000003', 'Residence 18A', '2026-12-28', 'whatsapp'], ['25 Dec, 6:30 pm', 'Sample buyer D', '5550000004', 'Not sure yet', '', 'direct']].map(x => ({t:x[0], name:x[1], phone:x[2], unit:x[3], date:x[4], src:x[5]}))};
+}
+
+const ST = {avail:'Available', hold:'On hold', sold:'Sold'};
+const SOLD = [7, 9, 10, 13, 16, 17, 21, 24], HOLD = [12, 20];
+const stOf = f => { const v = cfg.status && cfg.status[f]; return ST[v] ? v : SOLD.includes(+f) ? 'sold' : HOLD.includes(+f) ? 'hold' : 'avail'; };
+
+function bars(el, rows, opts) {
+  opts = opts || {};
+  if (!rows.length) { $(el).innerHTML = '<p class="empty">No data yet for this period.</p>'; return; }
+  const mx = Math.max(...rows.map(r => r[1]), 1);
+  $(el).innerHTML = rows.map(r => `<div class="br" data-tip="${esc(r[0])}: ${n0(r[1])}${opts.pct ? ' (' + Math.round(r[1] / opts.pct * 100) + '%)' : ''}" tabindex="0"><span class="t">${r[2] || esc(r[0])}</span><i class="b" style="width:${(r[1] / mx * 100).toFixed(1)}%"></i><span class="n">${opts.pct ? Math.round(r[1] / opts.pct * 100) + '%' : n0(r[1])}</span></div>`).join('');
+}
+function cols(el, keys, get, label) {
+  const vals = keys.map(get), mx = Math.max(...vals, 1);
+  $(el).innerHTML = `<div class="cols"><span class="cmax">${n0(mx)}</span>${keys.map((k, i) => `<i tabindex="0" data-tip="${nice(k)}: ${n0(vals[i])} ${label}"><u style="height:${(vals[i] / mx * 100).toFixed(1)}%"></u></i>`).join('')}</div><div class="cax"><span>${nice(keys[0])}</span><span>${nice(keys[keys.length - 1])}</span></div>`;
+}
+const top = (o, n) => Object.entries(o || {}).sort((a, b) => b[1] - a[1]).slice(0, n);
+
+function render(D) {
+  $('#proj').textContent = cfg.name;
+  const today = new Date(), keys = [];
+  for (let i = D.days - 1; i >= 0; i--) { const d = new Date(today); d.setDate(d.getDate() - i); keys.push(ymd(d)); }
+  const conv = D.visits ? D.leads / D.visits * 100 : 0;
+  const roomTotal = Object.values(D.rooms || {}).reduce((a, b) => a + b, 0);
+  const fl = top(D.floors, 10);
+  const topAvail = fl.slice(0, 5).filter(x => stOf(x[0]) === 'avail').length;
+  $('#lead').textContent = fl.length
+    ? `Floor ${fl[0][0]} drew the most interest, and ${topAvail === Math.min(5, fl.length) ? 'all ' + (fl.length >= 5 ? 'five' : fl.length) + ' of the most-viewed floors are' : topAvail + ' of the five most-viewed floors ' + (topAvail === 1 ? 'is' : 'are')} still available.`
+    : 'No visits yet in this period. Share the explorer link to start collecting insights.';
+  const k = [['Visitors', n0(D.visits), `last ${D.days} days`], ['Enquiries', n0(D.leads), 'booking requests'], ['Conversion', conv.toFixed(1) + '%', 'visitors who enquired'], ['360° room views', n0(roomTotal), 'rooms opened'], ['Floor plans opened', n0(D.plans), 'by visitors']];
+  $('#kpis').innerHTML = k.map(x => `<div class="kpi"><span>${x[0]}</span><b>${x[1]}</b><small>${x[2]}</small></div>`).join('');
+  cols('#cV', keys, d => (D.byDay[d] || {}).v || 0, 'visitors');
+  cols('#cL', keys, d => (D.byDay[d] || {}).l || 0, 'enquiries');
+  bars('#funnel', D.funnel || [], {pct:Math.max(1, D.visits)});
+  bars('#floors', fl.map(x => [`Floor ${x[0]}`, x[1], `Floor ${esc(x[0])} <small>· ${ST[stOf(x[0])]}</small>`]));
+  const band = {}; Object.entries(D.views || {}).forEach(([f, v]) => { f = +f; const b = f >= 28 ? 'Penthouse' : f >= 21 ? 'Floors 21–27' : f >= 13 ? 'Floors 13–20' : 'Floors 6–12'; band[b] = (band[b] || 0) + v; });
+  bars('#heights', ['Floors 6–12', 'Floors 13–20', 'Floors 21–27', 'Penthouse'].map(b => [b, band[b] || 0]));
+  bars('#rooms', top(D.rooms, 8).map(x => [x[0].replace(/^res: /, '').replace(/^ph: /, 'Penthouse ').replace(/^arr: /, 'Arrival '), x[1]]));
+  bars('#src', top(D.src, 6));
+  bars('#dev', top(D.dev, 3).map(x => [x[0][0].toUpperCase() + x[0].slice(1), x[1]]));
+  $('#leads').innerHTML = (D.recent || []).map(l => { const ph = String(l.phone || '').replace(/\D/g, ''), wa = ph.length === 10 ? '91' + ph : ph; return `<tr><td data-l="When">${esc(l.t)}</td><td data-l="Name">${esc(l.name)}</td><td data-l="Mobile">${wa ? `<a href="https://wa.me/${esc(wa)}">${esc(l.phone)}</a>` : esc(l.phone)}</td><td data-l="Interested in">${esc(l.unit)}</td><td data-l="Preferred day">${esc(l.date)}</td><td data-l="Source">${esc(l.src)}</td></tr>`; }).join('') || '<tr><td colspan="6" class="empty">No enquiries yet in this period.</td></tr>';
+  $('#foot').textContent = D.sample ? 'Sample data for the demo. Numbers and names are made up.' : 'Live data from your Google Sheet, as of when this page loaded.';
+}
+
+async function load() {
+  $$('#days button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.d === days)));
+  const url = String(cfg.analytics || '');
+  if (!/^https:\/\/script\.google\.com\//.test(url)) {
+    $('#banner').innerHTML = '<b>Sample data.</b> Connect the Google Sheet (steps in README) to see real visitors and enquiries.';
+    render(demo(days)); return;
+  }
+  if (!key) { $('#banner').innerHTML = '<b>Sample data.</b> Enter the dashboard key to see live numbers.'; render(demo(days)); return; }
+  $('#banner').textContent = 'Loading live data…';
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 15000);
+  try {
+    const res = await fetch(url + '?key=' + encodeURIComponent(key) + '&days=' + days, {signal:ctl.signal});
+    const D = await res.json();
+    clearTimeout(timer);
+    if (D.error) { $('#banner').innerHTML = '<b>That key did not work.</b> Showing sample data.'; render(demo(days)); return; }
+    D.days = days; $('#banner').innerHTML = '<b>Live data</b> from your Google Sheet.'; render(D);
+  } catch (e) {
+    clearTimeout(timer);
+    $('#banner').innerHTML = '<b>Could not reach the Google Sheet.</b> Check the web app URL in config.json. Showing sample data.'; render(demo(days));
+  }
+}
+$('#days').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { days = +b.dataset.d; load(); } });
+$('#keyForm').addEventListener('submit', e => { e.preventDefault(); key = $('#key').value.trim(); try { sessionStorage.setItem('saanjh.key', key); } catch (err) {} load(); });
+const tip = $('#tip');
+const showTip = el => { const r = el.getBoundingClientRect(); tip.textContent = el.dataset.tip; tip.style.opacity = 1; const w = tip.offsetWidth; tip.style.left = Math.min(innerWidth - w - 8, Math.max(8, r.left + r.width / 2 - w / 2)) + 'px'; tip.style.top = Math.max(8, r.top - 34) + 'px'; };
+document.addEventListener('pointerover', e => { const el = e.target.closest('[data-tip]'); if (el) showTip(el); else tip.style.opacity = 0; });
+document.addEventListener('focusin', e => { const el = e.target.closest('[data-tip]'); if (el) showTip(el); else tip.style.opacity = 0; });
+fetch('config.json', {cache:'no-cache'}).then(r => r.ok ? r.json() : null).then(d => { if (d) cfg = {...cfg, ...d}; }).catch(() => {}).finally(load);
+}
+</script>
+</body>
+</html>

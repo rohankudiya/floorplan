@@ -309,7 +309,7 @@ dialog::backdrop{background:rgba(4,5,6,.8)}
   <div class="sheet" style="width:100%">
     <div style="display:flex;justify-content:space-between;gap:12px;align-items:start"><div><h3>View from the living room</h3><p class="lead" style="margin-bottom:12px">Slide through the floors to see how the view changes with height.</p></div><button class="vclose" type="button" data-close aria-label="Close" style="position:static;flex:none">×</button></div>
     <div class="vimg"><img id="vfImg" src="img/v_high.webp" alt=""><span class="tagS">Sample image. On a live project: drone photos at each height</span></div>
-    <div class="vctl"><b id="vfF">Floor 18</b><input type="range" id="vfR" min="6" max="30" step="1" aria-label="Floor"><span id="vfS" class="note" style="margin:0"></span></div>
+    <div class="vctl"><b id="vfF">Floor 18</b><input type="range" id="vfR" min="6" max="30" step="1" aria-label="Floor"><span id="vfS" class="note" style="margin:0"></span><button class="btn acc" type="button" id="vfDrone">Drone 360° at this height</button></div>
   </div>
 </dialog>
 
@@ -321,6 +321,7 @@ dialog::backdrop{background:rgba(4,5,6,.8)}
       <div class="fld"><label for="bName">Name</label><input id="bName" autocomplete="name"></div>
       <div class="two"><div class="fld"><label for="bPhone">Mobile</label><input id="bPhone" type="tel" inputmode="tel" autocomplete="tel"></div><div class="fld"><label for="bDate">Preferred day</label><input id="bDate" type="date"></div></div>
       <div class="fld"><label for="bUnit">Interested in</label><select id="bUnit"></select></div>
+      <p class="note" style="margin:0 0 8px">Your name and number go only to the sales team, to arrange your visit.</p>
       <p class="err" id="bErr" role="alert"></p>
       <div class="sact"><button class="btn ghost" type="button" data-close>Cancel</button><button class="btn acc" type="submit">Request a call back</button></div>
     </form>
@@ -339,6 +340,7 @@ dialog::backdrop{background:rgba(4,5,6,.8)}
     <div class="fld"><label for="cWa">Sales WhatsApp number, with country code</label><input id="cWa" data-k="wa" inputmode="tel" placeholder="Leave empty to keep enquiries in demo mode"></div>
     <h4 class="invh">Availability</h4>
     <div class="inv" id="inv"></div>
+    <label class="chk"><input type="checkbox" id="cNotrack"><span>Don't count my visits from this device in the insights.</span></label>
     <label class="chk"><input type="checkbox" id="cPresent"><span>Present mode on this device: hide the Edit button. Tap the project name three times to bring this back.</span></label>
     <textarea id="cOut" hidden readonly rows="6" aria-label="Settings to paste into config.json" style="width:100%;font:13px ui-monospace,monospace;background:#1b1e1f;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:12px"></textarea>
     <div class="sact"><button class="btn ghost" type="button" id="cReset">Reset</button><button class="btn ghost" type="button" id="cCopy">Copy settings</button><button class="btn" value="close">Done</button></div>
@@ -352,7 +354,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const FINE = matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-const DEF = {name:'Saanjh Residences', loc:'Seafront, Mumbai', brand:'Your Brand', base:8.9, ph:38, wa:'', rera:'', status:{}, present:false,
+const DEF = {name:'Saanjh Residences', loc:'Seafront, Mumbai', brand:'Your Brand', base:8.9, ph:38, wa:'', rera:'', analytics:'', status:{}, present:false,
   progress:{updated:'15 Dec 2026', pct:58, slabs:18, total:30, photo:'cons', milestones:[
     ['Excavation and piling', 'done', 'Completed Mar 2025'],
     ['Basements and podium slabs', 'done', 'Completed Nov 2025'],
@@ -373,7 +375,7 @@ const DEF = {name:'Saanjh Residences', loc:'Seafront, Mumbai', brand:'Your Brand
     {t:'Palm Grove Towers', loc:'Ghatkopar', st:'done', note:'Completed 2024 · 368 homes · OC received', img:'proj2'},
     {t:'this project', loc:'Seafront', st:'uc', note:'Under construction · possession Dec 2028', img:'cons'}]
 };
-const SHARED = ['name', 'loc', 'brand', 'base', 'ph', 'wa', 'status', 'rera', 'progress', 'specs', 'projects'];
+const SHARED = ['name', 'loc', 'brand', 'base', 'ph', 'wa', 'status', 'rera', 'progress', 'specs', 'projects', 'analytics'];
 let cfg = {...DEF};
 try { cfg = {...DEF, ...JSON.parse(localStorage.getItem('saanjh.v1') || '{}')}; } catch (e) {}
 const save = () => { try { localStorage.setItem('saanjh.v1', JSON.stringify(cfg)); } catch (e) {} };
@@ -402,6 +404,28 @@ const outOf = (k, i) => { const rs = PLANS[k].rooms; let a = sqft(rs[i]); for (l
 const ord = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
 const n0 = n => n.toLocaleString('en-IN');
 const RES_AREA = n0(carpet('res')) + ' sq ft';
+/* Analytics: each event goes to a Google Sheet through the Apps Script web app named in config.json "analytics" */
+const SID = (() => { const r = () => Math.random().toString(36).slice(2, 10); try { let v = sessionStorage.getItem('saanjh.sid'); if (!v) { v = r(); sessionStorage.setItem('saanjh.sid', v); } return v; } catch (e) { return r(); } })();
+const DEV = Math.min(screen.width, innerWidth) < 760 ? 'phone' : 'desktop';
+const SRC = (() => { try { const u = new URLSearchParams(location.search).get('utm_source'); if (u) return u.slice(0, 40); return document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, '') : 'direct'; } catch (e) { return 'direct'; } })();
+let NOTRACK = /[?&](edit|notrack)\b/.test(location.search);
+try { if (localStorage.getItem('saanjh.notrack') === '1') NOTRACK = true; } catch (e) {}
+const tseen = new Set(), tq = [];
+let tReady = false;
+function tsend(d) {
+  const url = String(cfg.analytics || '');
+  if (!/^https:\/\/script\.google\.com\//.test(url)) return;
+  const body = JSON.stringify(d);
+  try { if (!(navigator.sendBeacon && navigator.sendBeacon(url, new Blob([body], {type:'text/plain'})))) fetch(url, {method:'POST', mode:'no-cors', body}); } catch (e) {}
+}
+function track(ev, k, extra, once) {
+  if (NOTRACK) return;
+  const key = ev + '|' + (k ?? '');
+  if (once) { if (tseen.has(key)) return; tseen.add(key); }
+  const d = {ev, k:k == null ? '' : String(k), sid:SID, dev:DEV, src:SRC, ...(extra || {})};
+  if (tReady) tsend(d); else tq.push(d);
+}
+function trackReady() { tReady = true; tq.splice(0).forEach(tsend); }
 const dimOf = (k, t) => { const r = PLANS[k].rooms.find(x => x.t === t); return r ? ft(r.w) + ' × ' + ft(r.h) : ''; };
 
 /* Floors on the tower image: 25 bands from floor 30 at the top to floor 6 above the podium */
@@ -432,6 +456,11 @@ const ROOMS = {
     {n:'03', t:'Master suite', s:'Stone bath and dressing room', x:20, y:50, img:'t_phmaster', pano:'p_phmaster', hd:200},
     {n:'04', t:'Chef’s kitchen', s:'With a family dining table', x:22, y:20, img:'t_phkitchen', pano:'p_phkitchen', hd:300},
     {n:'05', t:'Jacuzzi deck', s:'Outdoor dining for eight', x:86, y:61, img:'t_jacuzzi', pano:'p_jacuzzi', hd:230}
+  ],
+  drone:[
+    {n:'360°', t:'Drone view at floor 9 height', s:'About 30 m up · sample, AI-made', pano:'d_low', hd:250, f:9, y0:-2.5},
+    {n:'360°', t:'Drone view at floor 18 height', s:'About 61 m up · sample, AI-made', pano:'d_mid', hd:250, f:18, y0:-2.5},
+    {n:'360°', t:'Drone view at floor 28 height', s:'About 95 m up · sample, AI-made', pano:'d_high', hd:250, f:28, y0:-2.5}
   ],
   arr:[
     {n:'01', t:'Arrival court', s:'Porte-cochère and fountain', img:'arrival', pano:'p_arrival', hd:20},
@@ -485,6 +514,7 @@ function showFloor(btn) {
   fcard.style.top = (narrow ? y : Math.min(Math.max(120, y), v.height - 250)) + 'px';
   fcard.classList.add('on');
   $('#tHint').style.visibility = 'hidden';
+  track('floor_card', d.f, null, true);
 }
 $('#floors').addEventListener('pointerover', e => { const b = e.target.closest('.fl'); if (b && e.pointerType === 'mouse') showFloor(b); });
 $('#floors').addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') clearFloor(); });
@@ -499,6 +529,7 @@ fcard.addEventListener('click', e => { const b = e.target.closest('[data-enter]'
 function enterFloor(f, btn) {
   const d = floor(f);
   if (d.kind === 'amen') return;
+  track('floor_enter', f);
   clearFloor();
   const target = d.kind === 'ph' ? 'ph' : 'res';
   if (d.kind === 'res') { curFloor = f; renderUnit(); }
@@ -561,6 +592,7 @@ function tod() {
   $('#todOut').textContent = ((h - 1) % 12 + 1) + ':' + String(m).padStart(2, '0') + ' PM';
   const t = Math.min(1, Math.max(0, (v - 22) / 58));
   $('#nightImg').style.opacity = (t * t * (3 - 2 * t)).toFixed(3);
+  if (t > .6) track('night_mode', '', null, true);
 }
 $('#tod').addEventListener('input', tod);
 
@@ -582,6 +614,7 @@ const TABS = {tower:'res', res:'res', ph:'ph', arr:'arr', proj:'proj'};
 const HASH = {tower:'tower', res:'residence', ph:'penthouse', arr:'arrival', proj:'project'};
 function show(v) {
   cur = v; hideRoom(); clearFloor();
+  track('tab', v, null, true);
   views.forEach(x => x.classList.toggle('on', x.id === 'v-' + v));
   $$('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === TABS[v])));
   const el = $('#v-' + v), st = el.querySelector('.stage');
@@ -638,9 +671,10 @@ async function fetchImg(url) {
 async function openViewer(k, i) {
   vk = k; vi = i; hideRoom();
   const r = ROOMS[k][i], my = ++token;
+  track(k === 'drone' ? 'drone_360' : 'room_360', k === 'drone' ? r.f : k + ': ' + r.t, null, true);
   $('#vTitle').textContent = r.n + ' · ' + r.t; $('#vSub').textContent = r.s;
   if (!viewer.open) viewer.showModal();
-  size(); yaw = 0; pitch = 0; fov = innerWidth < 640 ? 85 : 75; vYaw = 0; idle = 0; ready = false;
+  size(); yaw = r.y0 || 0; pitch = 0; fov = innerWidth < 640 ? 85 : 75; vYaw = 0; idle = 0; ready = false;
   load.hidden = false; load.textContent = 'Loading 360° view';
   const src = `img/${r.pano}.webp`;
   if (!hasGL) { flat.src = src; flat.alt = r.t; load.hidden = true; return; }
@@ -732,6 +766,7 @@ function openBook(unit) {
   const want = unit === 'Penthouse' ? 'Penthouse' : unit ? 'Residence ' + unit : '';
   $('#bUnit').value = opts.includes(want) ? want : 'Not sure yet';
   $('#bForm').style.display = ''; $('#bDone').classList.remove('on'); $('#bErr').textContent = '';
+  track('book_open', unit || '');
   book.showModal();
 }
 $('#bookBtn').addEventListener('click', () => openBook(cur === 'ph' ? 'Penthouse' : cur === 'res' ? floor(curFloor).label : ''));
@@ -742,6 +777,7 @@ $('#bForm').addEventListener('submit', e => {
   if (!n) { $('#bErr').textContent = 'Please add your name.'; return; }
   if (p.length < 10) { $('#bErr').textContent = 'Please add a 10-digit mobile number.'; return; }
   $('#bWho').textContent = n.split(' ')[0];
+  track('lead', $('#bUnit').value, {name:n.slice(0, 80), phone:p.slice(0, 15), date:$('#bDate').value});
   const wa = String(cfg.wa || '').replace(/\D/g, ''), wl = $('#bWa');
   if (wa.length >= 10) {
     const msg = `Hi, I would like to book a viewing at ${cfg.name}.\nName: ${n}\nMobile: ${p}\nInterested in: ${$('#bUnit').value}` + ($('#bDate').value ? `\nPreferred day: ${$('#bDate').value}` : '');
@@ -753,6 +789,7 @@ $('#bForm').addEventListener('submit', e => {
   }
   $('#bForm').style.display = 'none'; $('#bDone').classList.add('on'); $('#bForm').reset();
 });
+$('#bWa').addEventListener('click', () => track('whatsapp', $('#bUnit').value));
 $$('[data-close]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
 { const t = new Date(); $('#bDate').min = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); }
 
@@ -769,6 +806,7 @@ function rerender() { applyCfg(); renderUnit(); renderProject(); if (selF !== nu
 const fillCust = () => {
   $$('#cForm [data-k]').forEach(i => { i.value = cfg[i.dataset.k] ?? ''; });
   $('#cPresent').checked = !!cfg.present;
+  try { $('#cNotrack').checked = localStorage.getItem('saanjh.notrack') === '1'; } catch (e) {}
   $('#inv').innerHTML = [29, ...FLOORS.filter(f => f <= 27)].map(f => `<label>${f === 29 ? 'Penthouse' : 'Floor ' + f}<select data-f="${f}">${Object.keys(ST).map(k => `<option value="${k}"${stOf(f) === k ? ' selected' : ''}>${ST[k]}</option>`).join('')}</select></label>`).join('');
   $('#cLead').textContent = mode === 'shared' ? 'Changes are saved for everyone who opens this link. Present mode is for this device only.' : 'Saved in this browser only. To change it for every visitor, copy the settings and paste them into config.json in the repository.';
   $('#cCopy').hidden = mode === 'shared';
@@ -787,6 +825,7 @@ $('#edit').addEventListener('click', () => { fillCust(); cust.showModal(); });
 $('#cForm').addEventListener('input', e => {
   const i = e.target;
   if (i.id === 'cPresent') { cfg.present = i.checked; save(); applyCfg(); return; }
+  if (i.id === 'cNotrack') { try { localStorage.setItem('saanjh.notrack', i.checked ? '1' : '0'); } catch (err) {} NOTRACK = i.checked || /[?&](edit|notrack)\b/.test(location.search); return; }
   if (i.dataset.f) cfg.status = {...(cfg.status || {}), [i.dataset.f]:i.value};
   else if (i.dataset.k) cfg[i.dataset.k] = i.type === 'number' ? (+i.value || DEF[i.dataset.k]) : (i.dataset.k === 'wa' ? i.value.trim() : (i.value || DEF[i.dataset.k]));
   else return;
@@ -803,8 +842,7 @@ if (mode === 'local') {
     try { local = EDIT_URL ? JSON.parse(localStorage.getItem('saanjh.v1') || '{}') : {}; } catch (e) {}
     SHARED.forEach(k => { const v = k in local ? local[k] : d[k]; if (v !== undefined) cfg[k] = k === 'status' ? {...v} : v; });
     renderProject();
-    rerender();
-  }).catch(() => {});
+  }).catch(() => {}).finally(trackReady);
 }
 $('#cCopy').addEventListener('click', async () => {
   const t = JSON.stringify(payload(), null, 2);
@@ -858,6 +896,7 @@ function openPlan(k) {
   $('#plS').textContent = (k === 'res' ? 'Same layout on floors 6 to 27.' : 'Level 29 holds three bedrooms and a family room; plan shared on request.') + ' Tap a room marked 360° to step inside.';
   $('#plN').textContent = 'Deck and terrace areas are outside the carpet area, as RERA defines it. Sizes are internal, wall to wall. Sample plan for this demo; a live project uses the approved plan.';
   planDlg.dataset.k = k;
+  track('plan_open', k, null, true);
   if (!planDlg.open) planDlg.showModal();
 }
 planDlg.addEventListener('click', e => {
@@ -880,9 +919,12 @@ function vf(f) {
   $('#vfF').textContent = f >= 29 ? 'Penthouse' : 'Floor ' + f;
   $('#vfR').value = f;
   $('#vfS').textContent = `About ${Math.round(f * 3.4)} m up · ${b.s}`;
+  track('view_floor', f, null, true);
+  $('#vfDrone').dataset.f = f;
   if (!img.src.endsWith(src)) { img.src = src; if (!RM && img.animate) img.animate([{opacity:.3}, {opacity:1}], {duration:350}); }
 }
 $('#vfR').addEventListener('input', e => vf(+e.target.value));
+$('#vfDrone').addEventListener('click', () => { const f = +$('#vfDrone').dataset.f || 18; viewDlg.close(); openViewer('drone', f <= 12 ? 0 : f <= 22 ? 1 : 2); });
 $('#app').addEventListener('click', e => {
   const p = e.target.closest('[data-plan]'); if (p) openPlan(p.dataset.plan);
   const v = e.target.closest('[data-vf]'); if (v) { vf(+v.dataset.vf); viewDlg.showModal(); }
@@ -906,6 +948,8 @@ function renderProject() {
 }
 if (!FINE) $$('[data-touch]').forEach(e => { e.textContent = e.dataset.touch; });
 renderUnit(); tod(); renderProject();
+track('visit', location.hash.slice(1) || 'tower');
+if (mode !== 'local' && mode !== 'none') trackReady();
 show(fromHash() || 'tower');
 }
 </script>
