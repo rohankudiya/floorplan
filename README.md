@@ -54,3 +54,11 @@ A separate demo for brokers. `dealer/` shows the dealer's phone and the client's
 - Pages open in the same browser update each other live. From another phone, the client's answers come back as a WhatsApp message with a link that adds them to the dealer's dashboard.
 - Clients, visits and added flats are stored only in the dealer's browser.
 - All flats, prices and photos are samples. The photos are renders of 3D models. Listings are in `dealer/common.js`.
+
+## 3D walkthrough, test version (`3d/`)
+
+Tower, then floor, then a cutaway of the home, then four rooms, all from one 3D model of the 3 BHK plan. Movement runs live in the browser; when the camera stops in a room it fades to a 360° render of the same model.
+
+- `3d/app.js` is the viewer, `3d/assets/` holds the model, baked light and 360° renders, `3d/vendor/three.min.js` is three.js (MIT).
+- Name, prices and floor status come from `config.json`. Open a floor directly with `3d/#22`.
+- The view outside the windows is the AI-made drone panorama from the main site. The project is a sample.
