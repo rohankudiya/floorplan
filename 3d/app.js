@@ -1,5 +1,6 @@
 // 3D walkthrough: a tower, one modelled residence with baked light, and a 360° render of the same model at each stop.
 import * as T from './vendor/three.min.js';
+import {makeCity} from './city.js';
 const $ = s => document.querySelector(s);
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const TOUCH = !matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -29,7 +30,7 @@ let R;
 try { R = new T.WebGLRenderer({canvas:cv, antialias:true, powerPreference:'high-performance'}); }
 catch (e) { $('#lt').innerHTML = 'This device cannot show the 3D view. <a class="btn" href="../">Open the main site</a>'; throw e; }
 R.setPixelRatio(Math.min(devicePixelRatio || 1, TOUCH ? 1.75 : 2));
-const S = new T.Scene(), C = new T.PerspectiveCamera(45, 1, .06, 600);
+const S = new T.Scene(), C = new T.PerspectiveCamera(45, 1, .06, 2400);
 const maxTex = R.capabilities.maxTextureSize, SMALL = TOUCH || maxTex < 4096 || innerWidth < 700;
 let dirty = true; const touch = () => { dirty = true; };
 
@@ -58,10 +59,14 @@ const sph = new T.SphereGeometry(50, 48, 24), sky = new T.Mesh(sph, envM); sky.r
 const panM = new T.ShaderMaterial({uniforms:{env:{value:null}, u0:{value:U0}, room:{value:null}, op:{value:0}}, vertexShader:DIR, fragmentShader:HEAD + 'uniform sampler2D room;uniform float op;void main(){vec3 n=normalize(d);vec4 r=texture2D(room,ev(n,1.5));gl_FragColor=vec4(mix(texture2D(env,ev(n,u0+1.)).rgb,r.rgb,r.a),op);}', side:T.BackSide, depthWrite:false, depthTest:false, transparent:true});
 const pan = new T.Mesh(sph, panM); pan.renderOrder = 50; pan.frustumCulled = false; pan.visible = false; S.add(pan);
 const envT = {}; const envName = f => f <= 12 ? 'd_low' : f <= 22 ? 'd_mid' : 'd_high';
-async function setEnv(f) {
-  const n = envName(f); if (!envT[n]) { const r = await fetch('../img/' + n + '.webp'); envT[n] = await tex(await r.blob(), false, {wrap:true}); }
-  if (envName(floor) === n) { envM.uniforms.env.value = panM.uniforms.env.value = envT[n]; touch(); }
+async function setEnv(f, n = envName(f)) {
+  if (!envT[n]) { const r = await fetch('../img/' + n + '.webp'); envT[n] = await tex(await r.blob(), false, {wrap:true}); }
+  if (envName(floor) === n) { panM.uniforms.env.value = envT[n]; if (inside) envM.uniforms.env.value = envT[n]; touch(); }
 }
+let inside = false, city = null;
+const cityU = {env:{value:null}, map:{value:null}, u0:{value:U0}, dim:{value:0}};
+/** outside there is a 3D neighbourhood over the panorama; inside only the panorama, so windows match the 360° renders */
+function setInside(v) { inside = v; if (city) city.visible = !v; const t = v ? envT[envName(floor)] : envT.d_high; if (t) envM.uniforms.env.value = t; touch(); }
 
 /* ---------- tower */
 let floor = 18;
@@ -81,8 +86,8 @@ function buildTower(ft) {
   parts.push({g:quad([0, 32], [70, 32], Z0, Z1, 0, 1), m:fac('s'), t:lit, home:true}, {g:quad([64, 38], [64, 0], Z0, Z1, 0, 1), m:fac('e'), t:f => lit(f + 7), home:true}, {g:quad([70, 0], [0, 0], Z0, Z1, 0, 1), m:fac('n'), t:f => lit(f + 13), home:true}, {g:quad([0, 0], [0, 38], Z0, Z1, 0, 1), m:fac('w'), t:f => lit(f + 3), home:true});
   parts.push({g:shade(bx(15, 70.1, 37.9, 38.1, 1.0, 1.05), [.85, .62, .36]), m:slabM, home:true}, {g:shade(bx(69.9, 70.1, 0, 38, 1.0, 1.05), [.85, .62, .36]), m:slabM, home:true});
   const gl = new T.MeshBasicMaterial({color:0xffd9b0, transparent:true, opacity:.13, side:T.DoubleSide, depthWrite:false}); parts.push({g:bx(15, 70, 37.95, 38.05, 0, 1), m:gl, home:true}, {g:bx(69.95, 70.05, 0, 38, 0, 1), m:gl, home:true});
-  const pod = new T.Mesh(shade(bx(-22, 92, -20, 60, 0, baseY(FMIN) - .36), [.42, .33, .26]), slabM), roof = new T.Mesh(shade(bx(8, 58, 4, 28, 0, 4.2), [.5, .42, .35]), slabM), par = new T.Mesh(shade(bx(-.5, 70.4, -.5, 38.4, -.36, .9), conc), slabM);
-  lower.add(pod); roof.position.y = par.position.y = baseY(FTOP + 1); upper.add(roof, par); split(null);
+  const roof = new T.Mesh(shade(bx(8, 58, 4, 28, 0, 4.2), [.5, .42, .35]), slabM), par = new T.Mesh(shade(bx(-.5, 70.4, -.5, 38.4, -.36, .9), conc), slabM);
+  roof.position.y = par.position.y = baseY(FTOP + 1); upper.add(roof, par); split(null);
 }
 // storeys above the open home go into `upper`, which lifts away
 function split(open) {
@@ -117,11 +122,11 @@ let state = 'load', room = null, busy = false;
 const orb = {az:.62, el:.13, r:96, tx:0, ty:0, tz:0}, look = {yaw:0, pitch:0}, vel = {x:0, y:0};
 let zoom = 1;
 const setFov = () => { const portrait = C.aspect < 1; C.fov = state === 'room' || state === 'fly' ? (portrait ? 82 : 66) / zoom : portrait ? 48 : 40; C.updateProjectionMatrix(); };
-const orbPos = o => new T.Vector3(o.tx + o.r * Math.cos(o.el) * Math.sin(o.az), o.ty + o.r * Math.sin(o.el), o.tz + o.r * Math.cos(o.el) * Math.cos(o.az));
-function towerOrbit() { const portrait = C.aspect < 1, y = baseY(floor); return {az:.62, el:.10, r:portrait ? 118 : 88, tx:35 * U, ty:Math.min(y + (portrait ? -9 : 0), baseY(24)), tz:19 * U}; }
+const orbPos = o => { const el = Math.max(o.el, o.lo ? Math.asin(Math.min(1, (o.lo - o.ty) / o.r)) : -2); return new T.Vector3(o.tx + o.r * Math.cos(el) * Math.sin(o.az), o.ty + o.r * Math.sin(el), o.tz + o.r * Math.cos(el) * Math.cos(o.az)); };   // lo: never dip below the neighbours' roofs
+function towerOrbit() { const portrait = C.aspect < 1, y = baseY(floor); return {az:.62, el:.10, r:portrait ? 118 : 88, tx:35 * U, ty:Math.min(y + (portrait ? -9 : 0), baseY(24)), tz:19 * U, lo:30}; }
 function homeOrbit() {
   const portrait = C.aspect < 1, half = Math.tan((portrait ? 48 : 40) * Math.PI / 360), W = 27, panel = !portrait && (innerWidth > 900 || innerHeight <= 500) ? 1.34 : 1;
-  const r = Math.max(W * .56 * panel / (half * C.aspect), 13 / half * .62) + 4; return {az:.0, el:portrait ? 1.02 : .92, r, tx:35 * U - (panel > 1 ? 5.6 : 0), ty:baseY(floor) + (portrait ? -3.2 : 0), tz:19.5 * U + (portrait ? 3 : .6)};
+  const r = Math.max(W * .56 * panel / (half * C.aspect), 13 / half * .62) + 4; return {az:.0, el:portrait ? 1.02 : .92, r, tx:35 * U - (panel > 1 ? 5.6 : 0), ty:baseY(floor) + (portrait ? -3.2 : 0), tz:19.5 * U + (portrait ? 3 : .6), lo:0};
 }
 const dirOf = (yaw, pitch) => new T.Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch));
 const yawTo = (a, b) => Math.atan2(b.x - a.x, -(b.z - a.z));
@@ -157,7 +162,7 @@ async function showPano(k) { const id = ++stop, t = await loadPano(k); if (!t ||
 
 /* ---------- moves between states */
 const lift = k => { upper.position.y = k * 46; upper.visible = k < .995; dimBg(k); };
-const dimBg = k => { envM.uniforms.dim.value = k; slabM.color.setScalar(1 - .62 * k); facs.forEach(m => m.color.setScalar(1 - .62 * k)); };
+const dimBg = k => { envM.uniforms.dim.value = cityU.dim.value = k; slabM.color.setScalar(1 - .62 * k); facs.forEach(m => m.color.setScalar(1 - .62 * k)); };
 async function enterHome() {
   if (busy || !homeReady) return; busy = true; $('#enter').disabled = true; await homeReady; state = 'fly'; ui();
   flat.position.y = baseY(floor); flat.visible = true; split(floor); mark.visible = false; setEnv(floor); loadPano('living');
@@ -170,10 +175,10 @@ async function goRoom(k) {
   if (busy || (state === 'room' && room === k)) return; const from = state, prev = room; stop++; busy = true; loadPano(k); vel.x = vel.y = 0; zoom = 1;
   if (from === 'room') await hidePano(); state = 'fly'; room = k; ui(); const d = roomQ(k), e = eye(k), fov = C.aspect < 1 ? 82 : 66;
   if (from === 'room') { const pts = route(prev, k).map(n => P(...N[n], e.y)); pts[0].copy(C.position); let L = 0; pts.forEach((p, i) => { if (i) L += p.distanceTo(pts[i - 1]); }); await fly(pts, d.q, clamp(900 + L * 210, 1500, 4600), {ahead:true, fov}); }
-  else { const a = C.position.clone(), m = a.clone().lerp(e, .62); m.y = e.y + (a.y - e.y) * .30; await fly([a, m, e], d.q, 2300, {fov, step:k => dimBg(1 - smooth(.35, .95, k))}); }
+  else { const a = C.position.clone(), m = a.clone().lerp(e, .62); m.y = e.y + (a.y - e.y) * .30; await fly([a, m, e], d.q, 2300, {fov, step:k => { if (k < .3) cityU.dim.value = 1 + k / .3; else { if (!inside) setInside(true); dimBg(1 - smooth(.62, .97, k)); } }}); }
   C.position.copy(e); look.yaw = d.yaw; look.pitch = -.07; state = 'room'; ui(); setFov(); place(); showPano(k);
 }
-async function backHome() { if (busy) return; busy = true; stop++; await hidePano(); state = 'fly'; ui(); const f = homeOrbit(), end = orbPos(f), a = C.position.clone(), m = a.clone().lerp(end, .4); m.y = a.y + (end.y - a.y) * .72; await fly([a, m, end], Q(end, new T.Vector3(f.tx, f.ty, f.tz)), 1900, {fov:C.aspect < 1 ? 48 : 40, step:k => dimBg(smooth(.05, .6, k))}); Object.assign(orb, f); room = null; zoom = 1; state = 'home'; ui(); }
+async function backHome() { if (busy) return; busy = true; stop++; await hidePano(); state = 'fly'; ui(); const f = homeOrbit(), end = orbPos(f), a = C.position.clone(), m = a.clone().lerp(end, .4); m.y = a.y + (end.y - a.y) * .72; await fly([a, m, end], Q(end, new T.Vector3(f.tx, f.ty, f.tz)), 1900, {fov:C.aspect < 1 ? 48 : 40, step:k => { dimBg(smooth(.03, .38, k)); if (k > .42) { if (inside) setInside(false); cityU.dim.value = 2 - smooth(.42, .9, k); } }}); setInside(false); dimBg(1); Object.assign(orb, f); room = null; zoom = 1; state = 'home'; ui(); }
 async function backTower() { if (busy) return; busy = true; state = 'fly'; ui(); const f = towerOrbit(), end = orbPos(f); await fly([C.position.clone(), P(60, 96, baseY(floor) + 14), end], Q(end, new T.Vector3(f.tx, f.ty, f.tz)), 2300, {step:k => lift(1 - smooth(.05, .7, k)), fov:C.aspect < 1 ? 48 : 40}); lift(0); split(null); flat.visible = false; mark.visible = true; Object.assign(orb, f); state = 'tower'; ui(); }
 function setFloor(f) { f = clamp(f, FMIN, FMAX); if (f === floor && mark.userData.f === f) return; floor = f; mark.userData.f = f; mark.position.y = baseY(f); history.replaceState(null, '', '#' + f); setEnv(f); if (state === 'tower') { const g = towerOrbit(), y0 = orb.ty; tween(RM ? 1 : 500, k => { if (floor === f) orb.ty = y0 + (g.ty - y0) * ease(k); }); } ui(); touch(); }
 
@@ -234,7 +239,8 @@ R.setAnimationLoop(now => {
 cfg = {...cfg, ...await fetch('../config.json').then(r => r.json()).catch(() => ({}))}; $('#name').textContent = cfg.name; $('#load b').textContent = cfg.name; document.title = cfg.name + ' · 3D walkthrough';
 try {
   const k = ['s', 'e', 'n', 'w'], b = await group(k.map(x => `f_${x}.webp`), p => { $('#lb').style.width = p * 100 + '%'; }), ft = {}; for (let i = 0; i < 4; i++) ft[k[i]] = await tex(b[i], true, {mip:true});
-  buildTower(ft); await setEnv(floor); state = 'tower'; Object.assign(orb, towerOrbit()); mark.position.y = baseY(floor); setFov(); ui(); touch(); $('#load').classList.add('off');
+  const [cd, cm] = await Promise.all([fetch('assets/city.json').then(r => r.json()), bytes('city.webp').then(b => tex(b, false, {mip:true})), setEnv(floor, 'd_high'), setEnv(floor)]);
+  cityU.map.value = cm; cityU.env.value = envT.d_high; city = makeCity(T, cd, cityU); S.add(city); setInside(false); buildTower(ft); state = 'tower'; Object.assign(orb, towerOrbit()); mark.position.y = baseY(floor); setFov(); ui(); touch(); $('#load').classList.add('off');
   homeReady = loadHome(); homeReady.then(() => { homeOk = true; ui(); }).catch(() => { $('#enter').textContent = 'Could not load the home. Reload to try again.'; });
-} catch (e) { $('#lt').textContent = 'Could not load the 3D view. Please reload the page.'; }
-window.__walk = {get s() { return {state, room, floor, busy, homeOk, pano:pan.visible ? panM.uniforms.op.value : 0}; }, goRoom, enterHome, backHome, backTower, setFloor, info:() => R.info.render};
+} catch (e) { console.error(e); $('#lt').textContent = 'Could not load the 3D view. Please reload the page.'; }
+window.__walk = {orb, touch, get s() { return {state, room, floor, busy, homeOk, pano:pan.visible ? panM.uniforms.op.value : 0}; }, goRoom, enterHome, backHome, backTower, setFloor, info:() => R.info.render};

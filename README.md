@@ -59,6 +59,7 @@ A separate demo for brokers. `dealer/` shows the dealer's phone and the client's
 
 Tower, then floor, then a cutaway of the home, then four rooms, all from one 3D model of the 3 BHK plan. Movement runs live in the browser; when the camera stops in a room it fades to a 360° render of the same model.
 
+- `3d/city.js` builds the neighbourhood round the tower (podium, roads, trees, sea front) from `assets/city.json` and the lit ground map `assets/city.webp`. It is invented, not a real place.
 - `3d/app.js` is the viewer, `3d/assets/` holds the model, baked light and 360° renders, `3d/vendor/three.min.js` is three.js (MIT).
 - Name, prices and floor status come from `config.json`. Open a floor directly with `3d/#22`.
 - The view outside the windows is the AI-made drone panorama from the main site. The project is a sample.
