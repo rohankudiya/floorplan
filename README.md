@@ -45,3 +45,12 @@ Enquiries land in the sheet's **Leads** tab with name, mobile, unit and preferre
 ## Drone views
 
 Each residence card has **View from …**; in that window, **Drone 360° at this height** opens an aerial 360° at about 30, 61 or 95 metres. In this demo they are AI-made samples. On a live project they are drone shots taken on site at each height, which near airports needs DGCA permission through Digital Sky.
+
+## Property dealer demo (`dealer/`)
+
+A separate demo for brokers. `dealer/` shows the dealer's phone and the client's phone side by side; `dealer/dealer.html` is the dealer app alone; `dealer/c.html#...` is the link a client gets.
+
+- There is no server. The chosen flats, client name and dealer name travel inside the link, after the `#`.
+- Pages open in the same browser update each other live. From another phone, the client's answers come back as a WhatsApp message with a link that adds them to the dealer's dashboard.
+- Clients, visits and added flats are stored only in the dealer's browser.
+- All flats, prices and photos are samples. The photos are renders of 3D models. Listings are in `dealer/common.js`.

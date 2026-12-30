@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dealer dashboard (demo)</title>
+<meta name="description" content="Flats chuno, ek link banao, client ka jawab dekho.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.hd{position:sticky;top:0;z-index:10;background:var(--pen);color:#fff}.hd .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:62px}.hd h1{font-size:22px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.me{min-height:44px;border:1.5px solid rgba(255,255,255,.45);background:none;border-radius:999px;padding:0 14px;font-weight:600;font-size:15px;flex:none}
+main{padding:16px 0 170px}
+.fil{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 14px;padding:3px 16px}.fil::-webkit-scrollbar{display:none}.fil .chip{flex:none}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}@media(min-width:760px){.grid{grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:16px}}
+.fc{position:relative;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;padding:0;border:2px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card)}.fc img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#dfe5ef}.fc>span{display:block;padding:9px 11px 11px}
+.fc b{display:block;font-size:16px;line-height:1.15}.fc .p{display:block;font-weight:700;color:var(--pen);font-size:17px;margin-top:3px}
+.fc i{position:absolute;top:9px;right:9px;width:30px;height:30px;border-radius:50%;border:2px solid #fff;background:rgba(18,28,51,.4);color:transparent;display:grid;place-items:center;font-style:normal;font-weight:700}
+.fc[aria-pressed=true]{border-color:var(--pen)}.fc[aria-pressed=true] i{background:var(--pen);color:#fff}
+.add{min-height:150px;border:2px dashed #a9b7d3;border-radius:16px;background:none;font-weight:600;color:var(--pen)}
+.nav{position:fixed;inset:auto 0 0;z-index:12;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}.nav .wrap{display:grid;grid-template-columns:repeat(4,1fr);max-width:620px;padding:0 6px}
+.nav button{position:relative;min-height:60px;border:0;background:none;font-weight:600;font-size:15px;color:var(--mut)}.nav button[aria-current=page]{color:var(--pen);box-shadow:inset 0 3px var(--pen)}
+.dot{display:inline-block;min-width:20px;padding:1px 5px;margin-left:5px;border-radius:999px;background:var(--no);color:#fff;font-size:13px;line-height:18px;font-weight:700}
+.sel{position:fixed;inset:auto 0 calc(61px + env(safe-area-inset-bottom));z-index:11;padding:0 12px 10px;pointer-events:none}.sel div{pointer-events:auto;max-width:560px;margin:0 auto;background:var(--ink);color:#fff;border-radius:16px;padding:8px 8px 8px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:600}
+.sel .btn{border:0;background:var(--tag);color:var(--ink)}
+.rows{display:grid;gap:10px}
+.row{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}.row img{width:62px;height:62px;border-radius:10px;object-fit:cover;flex:none}.row>div{flex:1}.row b{display:block;line-height:1.2}
+.row.new{border-color:var(--pen);background:var(--pen2)}
+.tagx{display:inline-block;font-size:14px;font-weight:600;padding:2px 9px;border-radius:7px;margin-top:4px}.tagx.y{background:var(--yes2);color:#075a37}.tagx.n{background:var(--no2);color:#8d1a13}.tagx.o{background:var(--pen2);color:var(--pen)}
+.tip{background:var(--tag);border-radius:16px;padding:14px 16px;margin-bottom:14px;display:grid;gap:10px}.tip b{font-size:18px;line-height:1.2}
+.cl{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}.cl h2{font-size:21px}.top{display:flex;justify-content:space-between;gap:10px;align-items:start}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:6px;margin:12px 0}.thumbs span{position:relative}.thumbs img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:9px;border:3px solid transparent}.thumbs .y img{border-color:var(--yes)}.thumbs .n img{border-color:var(--no);opacity:.55}
+.acts{display:flex;gap:8px;flex-wrap:wrap}.acts .btn{flex:1 1 auto;min-height:44px;font-size:15px}
+.none{text-align:center;padding:56px 20px;color:var(--mut)}.none b{display:block;font-size:21px;color:var(--ink);margin-bottom:4px}
+h2.day{font-size:18px;margin:16px 0 8px}
+.prev{background:var(--bg);border-radius:12px;padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;max-height:150px;overflow:auto}
+.pk{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}.pk button{padding:0;border:3px solid transparent;border-radius:9px;overflow:hidden;background:none;line-height:0}.pk img{width:100%;aspect-ratio:1;object-fit:cover}.pk [aria-checked=true]{border-color:var(--pen)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+</style>
+</head>
+<body>
+<header class="hd"><div class="wrap"><h1 id="nm"></h1><button class="me" type="button" id="prof">Aapka naam</button></div></header>
+<main><div class="wrap" id="v"></div></main>
+<div class="sel" id="sel" hidden><div><span id="sn"></span><button class="btn" type="button" id="mk">Link banao</button></div></div>
+<nav class="nav" aria-label="Menu"><div class="wrap" id="nav"></div></nav>
+<script type="module">
+import {$, el, FLATS, pics, WHY, money, phone, shareUrl, readReply, load, save, send, listen, applyAns, addLog, ago, dayName, waLink, sheet, closeSheet, toast, framed, blank} from './common.js';
+const v = $('#v'), F = {bhk:0, cr:0, area:''}; let tab = 'flats', pick = new Set(), S = load(), upTo = 0;
+const all = () => [...S.own, ...FLATS], flat = id => all().find(f => f.id === id), cl = id => S.clients.find(c => c.id === id);
+const keep = () => { save(S); draw(); };
+const small = f => `img/${f.pic || f.id}2s.webp`;
+const uid = p => p + Math.random().toString(36).slice(2, 9).padEnd(5, '0');
+
+function draw() {
+  $('#nm').textContent = S.profile.name; const fresh = S.log.filter(l => l.at > S.seen).length;
+  $('#nav').replaceChildren(...[['flats', 'Flats'], ['live', 'Live', fresh], ['clients', 'Clients'], ['visits', 'Visits', S.clients.reduce((a, c) => a + Object.values(c.ans).filter(x => x.day && !x.ok).length, 0)]].map(([k, t, n]) => el('button', {type:'button', 'data-t':k, 'aria-current':k === tab ? 'page' : null, onclick:() => go(k)}, t, n ? el('span', {class:'dot num'}, n) : '')));
+  ({flats, live, clients, visits})[tab](); $('#sel').hidden = tab !== 'flats' || !pick.size; $('#sn').textContent = `${pick.size} flat chune`;
+}
+function go(k) { if (tab === 'live' && k !== 'live') upTo = 0; if (k === 'live') { upTo = S.seen; S.seen = Date.now(); save(S); } tab = k; draw(); scrollTo(0, 0); }
+
+/* flats */
+function flats() {
+  const L = all().filter(f => (!F.bhk || f.bhk === F.bhk) && (!F.cr || f.cr <= F.cr) && (!F.area || f.area === F.area)), chip = (t, k, x) => el('button', {class:'chip', type:'button', 'aria-pressed':String(F[k] === x), onclick:() => { F[k] = F[k] === x ? (k === 'area' ? '' : 0) : x; flats(); }}, t);
+  const old = $('.fil'), sx = old ? old.scrollLeft : 0;
+  v.replaceChildren(el('div', {class:'fil', role:'group', 'aria-label':'Filter'}, [1, 2, 3].map(b => chip(b + ' BHK', 'bhk', b)), [[1.2, '₹1.2 Cr tak'], [1.7, '₹1.7 Cr tak']].map(([c, t]) => chip(t, 'cr', c)), [...new Set(all().map(f => f.area))].map(a => chip(a, 'area', a))),
+    el('div', {class:'grid'}, L.map(f => el('button', {class:'fc', type:'button', 'data-id':f.id, 'aria-pressed':String(pick.has(f.id)), onclick:e => { pick.has(f.id) ? pick.delete(f.id) : pick.add(f.id); e.currentTarget.setAttribute('aria-pressed', String(pick.has(f.id))); $('#sel').hidden = !pick.size; $('#sn').textContent = `${pick.size} flat chune`; }}, el('img', {src:small(f), alt:'', width:400, height:300}), el('i', {'aria-hidden':'true'}, '✓'), el('span', null, el('b', null, f.name), el('span', {class:'p num'}, money(f.cr)), el('span', {class:'mut sm num'}, `${f.bhk} BHK, ${f.area}`)))), el('button', {class:'add', type:'button', id:'add', onclick:addFlat}, '+ Apna flat daalo')),
+    L.length ? '' : el('p', {class:'none'}, 'Is filter mein koi flat nahi. Filter hata kar dekho.'), el('p', {class:'sample'}, 'Demo hai. Flats, price aur photos sample hain.')); $('.fil').scrollLeft = sx;
+}
+function addFlat() {
+  let pic = 'a'; const er = el('p', {class:'err', role:'alert'}), inp = (n, l, p, o = {}) => el('label', {class:'fld'}, l, el('input', {name:n, placeholder:p, ...o}));
+  const pk = el('div', {class:'pk', role:'radiogroup', 'aria-label':'Sample photo'}, FLATS.map(f => el('button', {type:'button', role:'radio', 'aria-checked':String(f.id === pic), 'aria-label':'Photo set ' + f.id.toUpperCase(), onclick:e => { pic = f.id; [...pk.children].forEach(b => b.setAttribute('aria-checked', String(b === e.currentTarget))); }}, el('img', {src:small(f), alt:''}))));
+  const fm = el('form', {class:'stack', novalidate:true, onsubmit:e => {
+    e.preventDefault(); const d = new FormData(fm), t = k => String(d.get(k)).trim(), n = k => parseFloat(t(k).replace(/,/g, '')), lakh = n('lakh'); const f = {id:uid('x'), pic, own:true, name:t('name'), area:t('area'), bhk:+d.get('bhk'), cr:lakh / 100, sqft:n('sqft'), floor:t('floor'), near:'', age:'', has:[]};
+    if (!f.name || !f.area) return void (er.textContent = 'Building aur area ka naam likho.'); if (!(lakh >= 5 && lakh <= 50000)) return void (er.textContent = 'Price lakh mein likho. Jaise 95, ya 1.45 Cr ke liye 145.'); if (!(f.sqft >= 100 && f.sqft <= 20000)) return void (er.textContent = 'Carpet area sq ft mein likho, jaise 620.');
+    S.own.unshift(f); pick.add(f.id); F.bhk = F.cr = 0; F.area = ''; closeSheet(); keep(); toast('Flat jud gaya');
+  }}, inp('name', 'Building', 'Sai Darshan', {maxlength:40}), inp('area', 'Area', 'Kurla West', {maxlength:30}), el('div', {class:'g2'}, inp('lakh', 'Price (₹ lakh)', '145', {inputmode:'decimal'}), inp('sqft', 'Carpet (sq ft)', '620', {inputmode:'numeric'})), el('div', {class:'g2'}, el('label', {class:'fld'}, 'BHK', el('select', {name:'bhk'}, [1, 2, 3, 4].map(b => el('option', {value:b, selected:b === 2}, b + ' BHK')))), inp('floor', 'Floor', '5 / 9', {maxlength:12})), el('div', {class:'fld'}, 'Sample photo chuno', pk, el('span', {class:'mut sm', style:'font-weight:400'}, 'Demo mein apni photo upload nahi hoti. Asli version mein hogi.')), er, el('button', {class:'btn pri wide', type:'submit'}, 'Flat jodo')); sheet('Apna flat daalo', fm);
+}
+
+/* link */
+$('#mk').onclick = () => {
+  const er = el('p', {class:'err', role:'alert'}), nm = el('input', {name:'n', maxlength:30, value:framed && !S.clients.length ? 'Neha' : '', placeholder:'Neha', autocomplete:'off'}), ph = el('input', {name:'p', inputmode:'tel', placeholder:'98xxxxxxxx', autocomplete:'off'});
+  sheet('Kis client ke liye?', el('form', {class:'stack', novalidate:true, onsubmit:e => { e.preventDefault(); const n = nm.value.trim(), p = ph.value.trim(); if (!n) return void (er.textContent = 'Client ka naam likho.'); if (p && !phone(p)) return void (er.textContent = '10 digit ka mobile number likho, ya khaali chhodo.'); const c = {id:uid('c'), name:n, ph:phone(p), flats:all().filter(f => pick.has(f.id)).map(f => f.id), at:Date.now(), opened:0, ans:{}}; S.clients.unshift(c); addLog(S, c, 'sent'); S.seen = Date.now(); pick.clear(); keep(); share(c); }}, el('label', {class:'fld'}, 'Client ka naam', nm), el('label', {class:'fld'}, 'WhatsApp number (chaho toh)', ph), er, el('button', {class:'btn pri wide', type:'submit', id:'mk2'}, `${pick.size} flat ka link banao`)));
+};
+const msg = (c, u) => `${c.name} ji, aapke liye ${c.flats.length} flat chune hain. Photos, price aur location sab is link mein hai:\n${u}\n\n${S.profile.name}`;
+function share(c) {
+  const u = shareUrl(c, S.profile, all()), t = msg(c, u), local = /^(localhost|127\.)/.test(location.hostname);
+  sheet(`${c.name} ka link taiyaar`, el('div', {class:'stack'}, el('div', {class:'prev'}, t), framed ? el('button', {class:'btn pri wide', type:'button', id:'demo', onclick:() => { send({t:'deliver', url:u, name:c.name}); parent.postMessage({t:'sent', name:c.name}, location.origin); closeSheet(); go('live'); }}, 'Demo client ke phone par bhejo') : '',
+    el('a', {class:'btn wide' + (framed ? '' : ' pri'), id:'wa', href:waLink(c.ph, t), target:'_blank', rel:'noopener'}, 'WhatsApp par bhejo'), el('div', {class:'g2'}, el('button', {class:'btn', type:'button', onclick:async () => { try { await navigator.clipboard.writeText(u); toast('Link copy ho gaya'); } catch (e) { const r = document.createRange(); r.selectNodeContents($('.prev')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast('Upar se link copy kar lo'); } }}, 'Link copy karo'), framed ? el('a', {class:'btn', href:u, target:'_blank', rel:'noopener'}, 'Naye tab mein') : el('button', {class:'btn', type:'button', onclick:() => { const x = new URL(u); x.search = '?preview'; location.href = x; }}, 'Client jaise dekho')), !S.profile.wa && !framed ? el('p', {class:'mut sm'}, 'Upar “Aapka naam” mein apna WhatsApp number daalo, taaki client ka jawab seedha aapko aaye.') : ''));
+}
+
+/* live: what clients did, and what to send next */
+const T = {sent:['link bheja', 'o'], open:['ne link khola', 'o'], no:['ko pasand nahi', 'n'], yes:['ko pasand aaya', 'y'], visit:['visit maang rahe hain', 'y'], ok:['visit pakki', 'y']};
+function idea(c) {
+  const no = Object.entries(c.ans).filter(([, a]) => a.v === 'no').map(([id, a]) => ({f:flat(id), why:a.why})).filter(x => x.f), rest = all().filter(f => !c.flats.includes(f.id)); if (!no.length || !rest.length) return null;
+  const by = w => no.filter(x => x.why === w).map(x => x.f); let L = [], t = '';
+  if (by('budget').length) { const m = Math.min(...by('budget').map(f => f.cr)); L = rest.filter(f => f.cr < m); t = `ko ${money(m)} zyada laga`; }
+  else if (by('size').length) { const m = Math.max(...by('size').map(f => f.sqft)); L = rest.filter(f => f.sqft > m); t = `ko ${m} sq ft chhota laga`; }
+  else if (by('area').length) { const a = by('area').map(f => f.area); L = rest.filter(f => !a.includes(f.area)); t = `ko ${a[0]} door laga`; }
+  return L.length ? {t, L:L.slice(0, 4)} : null;
+}
+function live() {
+  if (!S.log.length) return v.replaceChildren(el('div', {class:'none'}, el('b', null, 'Abhi kuch nahi hua'), 'Kisi client ko link bhejo. Wo kya dekhte hain, yahan dikhega.'));
+  const c = S.clients.map(x => [x, idea(x)]).find(x => x[1]);
+  v.replaceChildren(c ? el('div', {class:'tip', id:'tip'}, el('b', null, `${c[0].name} ${c[1].t}. ${c[1].L.length === 1 ? 'Ye flat' : `Ye ${c[1].L.length} flat`} dikhao?`), el('span', {class:'num'}, c[1].L.map(f => `${f.name} ${money(f.cr)}`).join(', ')), el('button', {class:'btn', type:'button', onclick:() => { c[0].flats.push(...c[1].L.map(f => f.id)); addLog(S, c[0], 'sent'); S.seen = Date.now(); keep(); share(c[0]); }}, `${c[0].name} ke link mein jodo`)) : '',
+    el('div', {class:'rows', 'aria-live':'polite'}, S.log.map(l => { const k = cl(l.c), f = flat(l.flat); if (!k || !T[l.t]) return ''; const [t, y] = T[l.t], vis = l.t === 'visit' || l.t === 'ok'; return el('div', {class:'row' + (upTo && l.at > upTo && l.t !== 'sent' ? ' new' : '')}, el('img', {src:small(f || flat(k.flats[0]) || FLATS[0]), alt:''}), el('div', null, el('b', null, l.t === 'sent' ? `${k.name} ko ${t}` : `${k.name} ${t}`), f ? el('span', {class:'sm'}, f.name) : '', el('div', null, l.t === 'no' ? el('span', {class:'tagx n'}, l.note || WHY[l.why] || WHY.other) : vis && l.day ? el('span', {class:'tagx y'}, `${dayName(l.day)}, ${l.slot}`) : '')), el('span', {class:'mut sm'}, ago(l.at))); })));
+}
+function clients() {
+  if (!S.clients.length) return v.replaceChildren(el('div', {class:'none'}, el('b', null, 'Abhi koi client nahi'), 'Flats chuno aur pehla link banao.'));
+  v.replaceChildren(el('div', {class:'rows'}, S.clients.map(c => { const a = Object.values(c.ans), y = a.filter(x => x.v === 'yes').length, n = a.length - y; return el('section', {class:'cl'}, el('div', {class:'top'}, el('div', null, el('h2', null, c.name), el('p', {class:'mut sm'}, `${c.flats.length} flat, ${c.opened ? 'link khola ' + ago(c.opened) : 'abhi nahi khola'}`)), el('div', {class:'num'}, y ? el('span', {class:'tagx y'}, `${y} pasand`) : '', ' ', n ? el('span', {class:'tagx n'}, `${n} nahi`) : '')), el('div', {class:'thumbs'}, c.flats.map(flat).filter(Boolean).map(f => el('span', {class:c.ans[f.id] ? c.ans[f.id].v === 'yes' ? 'y' : 'n' : ''}, el('img', {src:small(f), alt:f.name + (c.ans[f.id] ? c.ans[f.id].v === 'yes' ? ', pasand' : ', pasand nahi' : ''), title:f.name})))), el('div', {class:'acts'}, el('button', {class:'btn', type:'button', onclick:() => share(c)}, 'Link dobara bhejo'), el('button', {class:'btn no', type:'button', onclick:() => sheet(`${c.name} ko hatana hai?`, el('p', {class:'mut', style:'margin-bottom:14px'}, 'Iska jawab aur visit bhi hat jayenge.'), el('div', {class:'g2'}, el('button', {class:'btn', type:'button', onclick:closeSheet}, 'Rehne do'), el('button', {class:'btn no', type:'button', onclick:() => { S.clients = S.clients.filter(x => x !== c); S.log = S.log.filter(l => l.c !== c.id); closeSheet(); keep(); }}, 'Hatao')))}, 'Hatao'))); })));
+}
+function visits() {
+  const L = S.clients.flatMap(c => Object.entries(c.ans).filter(([, a]) => a.day).map(([id, a]) => ({c, f:flat(id), a}))).filter(x => x.f).sort((p, q) => (p.a.day + p.a.slot).localeCompare(q.a.day + q.a.slot));
+  if (!L.length) return v.replaceChildren(el('div', {class:'none'}, el('b', null, 'Abhi koi visit nahi'), 'Client link se visit maangega toh yahan aayegi.'));
+  let d = ''; v.replaceChildren(...L.flatMap(({c, f, a}) => { const h = a.day !== d ? [el('h2', {class:'day'}, dayName(a.day))] : []; d = a.day; const t = `${c.name} ji, ${f.name} (${f.area}) ki visit pakki hai: ${dayName(a.day)}, ${a.slot}.\n\n${S.profile.name}`; return [...h, el('div', {class:'row', style:'margin-bottom:10px;flex-wrap:wrap'}, el('img', {src:small(f), alt:''}), el('div', {style:'min-width:150px'}, el('b', null, `${a.slot}: ${c.name}`), el('span', {class:'sm mut'}, `${f.name}, ${f.area}`)), a.ok ? el('a', {class:'btn', href:waLink(c.ph, t), target:'_blank', rel:'noopener'}, 'Client ko batao') : el('button', {class:'btn yes', type:'button', onclick:() => { a.ok = true; addLog(S, c, 'ok', f.id, {day:a.day, slot:a.slot}); keep(); toast('Visit pakki'); }}, 'Pakki karo'))]; }));
+}
+
+$('#prof').onclick = () => {
+  const n = el('input', {value:S.profile.name, maxlength:40}), w = el('input', {value:S.profile.wa, inputmode:'tel', placeholder:'98xxxxxxxx'}), er = el('p', {class:'err', role:'alert'});
+  sheet('Aapka naam', el('form', {class:'stack', novalidate:true, onsubmit:e => { e.preventDefault(); if (w.value.trim() && !phone(w.value)) return void (er.textContent = '10 digit ka mobile number likho.'); S.profile = {name:n.value.trim() || 'Aangan Realty', wa:phone(w.value)}; closeSheet(); keep(); toast('Save ho gaya'); }}, el('label', {class:'fld'}, 'Business ka naam', n), el('label', {class:'fld'}, 'WhatsApp number', w), el('p', {class:'mut sm'}, 'Ye sirf is phone mein save hota hai, aur aapke bheje link mein jaata hai.'), er, el('button', {class:'btn pri wide', type:'submit'}, 'Save karo'), el('button', {class:'btn wide', type:'button', onclick:() => sheet('Demo shuru se?', el('p', {class:'mut', style:'margin-bottom:14px'}, 'Saare clients, links aur aapke daale flats hat jayenge. Naam rahega.'), el('div', {class:'g2'}, el('button', {class:'btn', type:'button', onclick:closeSheet}, 'Rehne do'), el('button', {class:'btn no', type:'button', id:'reset', onclick:() => { S = {...blank(), profile:S.profile}; pick.clear(); tab = 'flats'; closeSheet(); keep(); send({t:'reset'}); if (framed) parent.postMessage({t:'reset'}, location.origin); }}, 'Shuru se'))) }, 'Demo shuru se chalao')));
+};
+function reply() {
+  if (location.hash.length < 5) return; const r = readReply(location.hash); history.replaceState(null, '', location.pathname + location.search); const c = r && cl(r.id);
+  if (!c) return sheet('Jawab nahi juda', el('p', null, 'Ye client is phone ke dashboard mein nahi hai. Jis phone se link banaya tha, usi par kholo.')); for (const k in r.ans) if (c.ans[k] && c.ans[k].ok && c.ans[k].day === r.ans[k].day && c.ans[k].slot === r.ans[k].slot) r.ans[k].ok = true;
+  if (!c.opened) { c.opened = Date.now(); addLog(S, c, 'open'); } applyAns(S, c, r.ans); save(S); go('live'); toast(`${c.name} ka jawab jud gaya`);
+}
+addEventListener('hashchange', reply);
+listen(e => { if (e.t !== 'store') return; const n = load(), k = n.log.length - S.log.length; S = n; if (tab === 'live') { S.seen = Date.now(); } if (framed && k > 0) parent.postMessage({t:'news', open:n.log[0].t === 'open'}, location.origin); const y = scrollY; if (!$('.sheet')) { draw(); scrollTo(0, y); } });
+new MutationObserver(() => { if (!$('.sheet')) $('#sel').hidden = tab !== 'flats' || !pick.size; }).observe(document.body, {childList:true});
+draw(); reply();
+</script>
+</body>
+</html>

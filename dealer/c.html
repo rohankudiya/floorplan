@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aapke liye chune hue flats</title>
+<meta name="description" content="Photos, price aur location ek jagah. Pasand aaye toh yahin se visit maango.">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Aapke liye chune hue flats">
+<meta property="og:description" content="Photos, price aur location ek jagah. Pasand aaye toh yahin se visit maango.">
+<meta property="og:image" content="https://rohankudiya.github.io/floorplan/dealer/img/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.hd{background:var(--card);border-bottom:1px solid var(--line);padding:16px 0 14px}.hd h1{font-size:27px}.hd p{margin-top:3px}
+.list{display:grid;gap:18px;padding:18px 0 110px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.flat{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;position:relative}
+.car{position:relative}.tr{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.tr::-webkit-scrollbar{display:none}
+.tr>*{flex:0 0 100%;scroll-snap-align:start;border:0;padding:0;background:#dfe5ef}.tr img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.cnt{position:absolute;right:10px;bottom:10px;background:rgba(18,28,51,.8);color:#fff;font-size:13px;font-weight:500;padding:3px 10px;border-radius:999px;pointer-events:none}
+.st{position:absolute;left:10px;top:10px;z-index:2;font-size:14px;font-weight:600;padding:5px 11px;border-radius:9px;color:#fff;background:var(--yes)}.st.n{background:var(--no)}
+.flat.n .tr img{filter:grayscale(1) opacity(.6)}
+.open{display:block;width:100%;border:0;background:none;text-align:left;padding:12px 14px 14px}
+.r{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.r h2,.r h3{font-size:19px}
+.back{min-height:44px;border:0;background:none;font-weight:600;color:var(--pen);padding:0 8px 0 0}
+.det{padding-bottom:120px}.det h1{font-size:28px}.det .price{font-size:26px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:14px;background:var(--card);margin:14px 0 20px}.facts div{padding:11px 12px}.facts div+div{border-left:1px solid var(--line)}.facts b{display:block;font-size:19px}
+.det h2{font-size:18px;margin:18px 0 8px}.has{display:grid;grid-template-columns:1fr 1fr;gap:7px 14px;padding:0;margin:0;list-style:none}.has li::before{content:"✓";color:var(--yes);font-weight:700;margin-right:8px}
+.loc{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.bar{position:fixed;inset:auto 0 0;z-index:20;background:var(--card);border-top:1px solid var(--line);padding:10px 0 max(10px,env(safe-area-inset-bottom))}.bar .wrap{display:flex;gap:10px;align-items:center}.bar .btn{flex:1}
+.two{display:grid;gap:0 32px}@media(min-width:860px){.two{grid-template-columns:1.25fr 1fr;align-items:start;padding-top:12px}.det .car{border-radius:18px;overflow:hidden}.det{padding-top:4px}.det .r{padding-top:4px}}
+@media(max-width:859px){.det .car{margin:0 -16px 16px}}
+.opt{width:100%;min-height:52px;text-align:left;padding:8px 16px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-weight:500}.opt:hover{border-color:var(--pen)}
+.msgs{min-height:100vh;display:flex;flex-direction:column;background:#dfe6f2}.msgs header{background:var(--ink);color:#fff;padding:14px 16px}.msgs header b{display:block;font-size:19px}.msgs header span{font-size:14px;opacity:.8}
+.empty{margin:auto;text-align:center;padding:24px;max-width:290px;color:var(--mut)}.empty b{display:block;color:var(--ink);font-size:21px;margin-bottom:4px}
+.bub{align-self:flex-start;width:min(300px,84%);margin:16px;background:#fff;border-radius:4px 16px 16px 16px;padding:8px;animation:u .3s}.bub.me{align-self:flex-end;border-radius:16px 4px 16px 16px;width:auto;padding:10px 14px;margin-bottom:0;background:#cfe0ff}
+.bub img{width:100%;border-radius:10px;display:block;aspect-ratio:16/10;object-fit:cover}.bub p{padding:8px 6px 10px}
+</style>
+</head>
+<body>
+<main id="m"></main>
+<script type="module">
+import {$, el, FLATS, SHOTS, pics, WHY, SLOTS, money, readShare, replyUrl, load, save, listen, applyAns, addLog, iso, dayName, waLink, sheet, closeSheet, toast, framed} from './common.js';
+const m = $('#m'), Q = new URLSearchParams(location.search), PREV = Q.has('preview');
+let D = null, A = {}, cur = null, synced = false, at = 0;
+const akey = () => 'dealer-demo-ans-' + D.id;
+const client = s => s.clients.find(c => c.id === D.id);
+
+function open() {
+  D = readShare(location.hash); cur = null; closeSheet();
+  if (!D) return framed ? wait() : bad();
+  const s = load(), c = client(s); synced = !!c && !PREV; A = {};
+  if (synced) { A = {...c.ans}; if (!c.opened) { c.opened = Date.now(); addLog(s, c, 'open'); save(s); } } else if (!PREV) try { A = JSON.parse(localStorage.getItem(akey())) || {}; } catch (e) { /* storage blocked */ }
+  document.title = `${D.name} ke liye ${D.flats.length} flat`; list();
+}
+function put(id, a) {
+  if (a) A[id] = a; else delete A[id]; if (PREV) return;
+  const s = load(), c = client(s); if (c) { applyAns(s, c, A); save(s); } else try { localStorage.setItem(akey(), JSON.stringify(A)); } catch (e) { /* storage blocked */ }
+}
+const bad = () => m.replaceChildren(el('div', {class:'empty', style:'padding-top:30vh'}, el('b', null, 'Ye link poora nahi hai'), 'Dealer se link dobara mangwa lo.'));
+function wait() { document.title = 'Client ka phone'; m.replaceChildren(el('div', {class:'msgs'}, el('header', null, el('b', null, 'Messages'), el('span', null, 'Client ka phone')), el('div', {class:'empty'}, el('b', null, 'Abhi koi link nahi aaya'), 'Dealer ke phone par flats chuno aur link bhejo. Message yahan aayega.'))); }
+function deliver(url) {
+  const h = new URL(url).hash, d = readShare(h); if (!d) return; closeSheet(); if (location.hash) history.replaceState(null, '', location.pathname + location.search); D = null; cur = null;
+  m.replaceChildren(el('div', {class:'msgs'}, el('header', null, el('b', null, d.dealer), el('span', null, 'Client ka phone')), el('div', {class:'bub me'}, 'Details bhej do'), el('div', {class:'bub'}, el('img', {src:pics(d.flats[0])[0], alt:''}), el('p', null, `${d.name} ji, aapke liye ${d.flats.length} flat chune hain. Photos, price aur location sab isme hai.`), el('button', {class:'btn pri wide', type:'button', id:'openlink', onclick:() => { location.hash = h; }}, 'Link kholo')))); scrollTo(0, 0);
+}
+function carousel(f, tap) {
+  const P = pics(f), c = el('span', {class:'cnt num'}, `1/${P.length}`), t = el('div', {class:'tr', tabindex:tap ? null : '0', role:'group', 'aria-label':'Photos, side mein swipe karo'}, P.map((p, i) => { const im = el('img', {src:p, alt:`${f.name}: ${SHOTS[i]} (sample)`, width:800, height:600, loading:i || at > 1 ? 'lazy' : null}); return tap ? el('button', {type:'button', tabindex:i ? '-1' : null, 'aria-label':f.name + ' kholo', onclick:tap}, im) : el('div', null, im); }));
+  t.onscroll = () => { const i = Math.min(P.length - 1, Math.round(t.scrollLeft / t.clientWidth)); c.textContent = tap ? `${i + 1}/${P.length}` : `${SHOTS[i]} ${i + 1}/${P.length}`; }; if (!tap) c.textContent = `${SHOTS[0]} 1/${P.length}`; return el('div', {class:'car'}, t, c);
+}
+const badge = id => { const a = A[id]; return a && el('span', {class:'st' + (a.v === 'no' ? ' n' : '')}, a.v === 'no' ? WHY[a.why] : a.day ? (a.ok ? 'Visit pakki' : 'Visit maangi') : 'Pasand hai'); };
+const where = f => [f.area, `${f.bhk} BHK`, `${f.sqft} sq ft`].join(', ');
+function list() {
+  cur = null; at = 0; const n = Object.keys(A).filter(k => D.flats.some(f => f.id === k)).length, left = D.flats.length - n;
+  m.replaceChildren(el('header', {class:'hd'}, el('div', {class:'wrap'}, el('h1', null, `${D.name} ji ke liye ${D.flats.length} flat`), el('p', {class:'mut'}, `${D.dealer} ne chune hain. ${left ? left === D.flats.length ? 'Kholo aur batao kaisa laga.' : `${left} dekhna baaki.` : 'Sab dekh liye.'}`))),
+    el('div', {class:'wrap'}, el('div', {class:'list'}, D.flats.map(f => { at++; return el('article', {class:'flat' + (A[f.id]?.v === 'no' ? ' n' : ''), 'data-id':f.id}, badge(f.id), carousel(f, () => go(f.id)), el('button', {class:'open', type:'button', onclick:() => go(f.id)}, el('span', {class:'r'}, el('h2', null, f.name), el('span', {class:'price num'}, money(f.cr))), el('span', {class:'mut num'}, where(f)))); })), el('p', {class:'sample'}, 'Demo hai. Flats, price aur photos sample hain.')),
+    !synced && !PREV && n ? el('div', {class:'bar'}, el('div', {class:'wrap'}, el('a', {class:'btn yes', id:'reply', href:waLink(D.wa, summary()), target:'_blank', rel:'noopener'}, `${n} jawab dealer ko WhatsApp karo`))) : '', PREV ? el('div', {class:'bar'}, el('div', {class:'wrap'}, el('button', {class:'btn', type:'button', onclick:() => history.length > 1 ? history.back() : location.assign('dealer.html')}, 'Preview band karo'))) : '');
+}
+function summary() {
+  const L = D.flats.filter(f => A[f.id]).map(f => { const a = A[f.id]; return `${f.name}: ` + (a.v === 'no' ? 'pasand nahi, ' + (a.note || WHY[a.why]).toLowerCase() : a.day ? `visit ${dayName(a.day)}, ${a.slot}` : 'pasand hai'); });
+  return `${D.name} ka jawab\n\n${L.join('\n')}\n\nDashboard mein jodne ke liye kholo:\n${replyUrl(D.id, Object.fromEntries(D.flats.filter(f => A[f.id]).map(f => [f.id, A[f.id]])))}`;
+}
+let listY = 0;
+function go(id, push = true) { if (push) { listY = scrollY; history.pushState({f:id}, ''); } cur = id; detail(); scrollTo(0, 0); }
+const leave = () => history.state && history.state.f ? history.back() : list();
+addEventListener('popstate', e => { if (!D) return; closeSheet(); if (e.state && e.state.f) go(e.state.f, false); else { list(); scrollTo(0, listY); } });
+function detail() {
+  const f = D.flats.find(x => x.id === cur), a = A[cur]; if (!f) return list();
+  m.replaceChildren(el('div', {class:'wrap det'}, el('button', {class:'back', type:'button', onclick:leave}, '‹ Saare flats'), el('div', {class:'two'}, el('div', null, carousel(f)), el('div', null, el('div', {class:'r'}, el('h1', null, f.name)), el('p', {class:'mut'}, f.area + ', Mumbai'), el('p', {class:'price num'}, money(f.cr)),
+    el('div', {class:'facts num'}, el('div', null, el('b', null, f.bhk + ' BHK'), el('span', {class:'mut sm'}, 'config')), el('div', null, el('b', null, f.sqft), el('span', {class:'mut sm'}, 'sq ft carpet')), el('div', null, el('b', null, f.floor || '-'), el('span', {class:'mut sm'}, 'floor'))),
+    f.has.length ? [el('h2', null, 'Is flat mein'), el('ul', {class:'has'}, f.has.map(x => el('li', null, x)))] : '', f.age ? el('p', {class:'mut', style:'margin-top:10px'}, f.age) : '', el('h2', null, 'Location'), el('div', {class:'loc'}, el('div', null, el('b', null, f.area), f.near ? el('div', {class:'mut sm'}, f.near) : ''), el('a', {class:'btn', target:'_blank', rel:'noopener', href:'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(f.area + ', Mumbai')}, 'Map kholo')),
+    a ? el('p', {style:'margin-top:18px;font-weight:600'}, a.v === 'no' ? 'Aapne kaha: ' + (a.note || WHY[a.why]) : a.day ? `Visit: ${dayName(a.day)}, ${a.slot}. ${a.ok ? 'Dealer ne pakki kar di.' : 'Dealer confirm karega.'}` : 'Aapne pasand kiya hai.') : '', el('p', {class:'sample'}, 'Sample photos aur details.')))),
+  el('div', {class:'bar'}, el('div', {class:'wrap'}, a ? el('button', {class:'btn', type:'button', onclick:() => { put(cur); detail(); }}, 'Jawab badlo') : el('button', {class:'btn no', type:'button', id:'no', onclick:askWhy}, 'Pasand nahi'), a && a.day ? el('button', {class:'btn pri', type:'button', onclick:leave}, 'Baaki flats dekho') : a && a.v === 'no' ? el('button', {class:'btn pri', type:'button', onclick:next}, 'Agla flat') : el('button', {class:'btn yes', type:'button', id:'yes', onclick:askVisit}, a ? 'Visit maango' : 'Pasand hai'))));
+}
+function next() { const L = D.flats, i = L.findIndex(f => f.id === cur), n = [...L.slice(i + 1), ...L.slice(0, i)].find(f => !A[f.id]); if (!n) return leave(); history.replaceState({f:n.id}, ''); go(n.id, false); }
+function askWhy() {
+  const done = (why, note) => { put(cur, {v:'no', why, note:note || ''}); closeSheet(); detail(); toast('Dealer ko wajah mil jayegi'); };
+  sheet('Kyun pasand nahi aaya?', el('div', {class:'stack', id:'why'}, Object.entries(WHY).map(([k, t]) => el('button', {class:'opt', type:'button', 'data-k':k, onclick:() => { if (k !== 'other') return done(k); const i = el('input', {maxlength:120, placeholder:'Jaise: parking chahiye'}); $('#why').replaceChildren(el('label', {class:'fld'}, 'Kya pasand nahi aaya?', i), el('button', {class:'btn pri wide', type:'button', onclick:() => done('other', i.value.trim())}, 'Bhej do')); i.focus(); }}, t))));
+}
+function askVisit() {
+  const f = D.flats.find(x => x.id === cur), days = [1, 2, 3, 4, 5].map(n => { const d = new Date(); d.setDate(d.getDate() + n); return iso(d); }); let day = days[0], slot = SLOTS[2];
+  const pick = (list, get, set, lab) => { const g = el('div', {class:'chips', role:'radiogroup'}, list.map(v => el('button', {class:'chip', type:'button', role:'radio', 'aria-checked':String(v === get()), onclick:e => { set(v); [...g.children].forEach(b => b.setAttribute('aria-checked', String(b === e.currentTarget))); }}, lab(v)))); return g; };
+  sheet('Kab dekhne aaoge?', el('p', {class:'mut', style:'margin:-6px 0 14px'}, `${f.name}, ${f.area}`), el('div', {class:'stack', style:'gap:16px'}, pick(days, () => day, v => { day = v; }, dayName), pick(SLOTS, () => slot, v => { slot = v; }, v => v),
+    el('button', {class:'btn yes wide', type:'button', id:'visit', onclick:() => { put(cur, {v:'yes', day, slot}); closeSheet(); detail(); toast('Visit request bhej di'); }}, 'Visit maango'), el('button', {class:'btn wide', type:'button', onclick:() => { put(cur, {v:'yes', day:'', slot:''}); closeSheet(); detail(); toast('Pasand save ho gayi'); }}, 'Sirf pasand hai, visit baad mein')));
+}
+addEventListener('hashchange', open);
+listen(e => { if (e.t === 'deliver' && framed) return deliver(e.url); if (e.t === 'reset' && framed) { history.replaceState(null, '', location.pathname + location.search); D = null; closeSheet(); return wait(); } if (e.t === 'store' && D && synced) { const c = client(load()); if (c && JSON.stringify(c.ans) !== JSON.stringify(A) && !$('.sheet')) { A = {...c.ans}; const y = scrollY; cur ? detail() : list(); scrollTo(0, y); } } });
+open();
+</script>
+</body>
+</html>
